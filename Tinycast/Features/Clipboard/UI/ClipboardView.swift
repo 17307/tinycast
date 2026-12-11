@@ -308,12 +308,11 @@ struct ClipboardPreview: View {
             if let color = item.colorValue {
                 ColorPreview(color: color, text: item.text ?? "")
             } else {
-                ScrollView {
-                    Text(item.text ?? "")
-                        .font(.system(.subheadline, design: .monospaced))
-                        .textSelection(.enabled)
-                        .frame(maxWidth: .infinity, alignment: .topLeading)
-                }
+                ClipboardTextPreview(
+                    itemID: item.id,
+                    text: item.text ?? "",
+                    font: metrics.typography.textNSFont(.subheadline, monospaced: true)
+                )
             }
         case .image:
             AsyncThumbnail(
@@ -336,6 +335,93 @@ struct ClipboardPreview: View {
             }
         case .file:
             if let path = item.filePath { FilePreviewStage(path: path) }
+        }
+    }
+}
+
+/// TextKit 2 viewport layout keeps large clips from stalling open and selection changes.
+struct ClipboardTextPreview: NSViewRepresentable {
+    let itemID: ClipboardItem.ID
+    let text: String
+    let font: NSFont
+
+    @MainActor
+    final class Coordinator {
+        var itemID: ClipboardItem.ID?
+        var text: String?
+        var font: NSFont?
+    }
+
+    func makeCoordinator() -> Coordinator { Coordinator() }
+
+    func makeNSView(context: Context) -> NSScrollView {
+        Self.makeScrollView()
+    }
+
+    func updateNSView(_ scrollView: NSScrollView, context: Context) {
+        Self.apply(
+            itemID: itemID, text: text, font: font, to: scrollView,
+            coordinator: context.coordinator)
+    }
+
+    static func makeScrollView() -> NSScrollView {
+        let scrollView = NSTextView.scrollableTextView()
+        scrollView.drawsBackground = false
+        scrollView.contentView.drawsBackground = false
+        scrollView.borderType = .noBorder
+        scrollView.hasVerticalScroller = true
+        scrollView.hasHorizontalScroller = false
+        scrollView.autohidesScrollers = true
+        scrollView.automaticallyAdjustsContentInsets = false
+        guard let textView = scrollView.documentView as? NSTextView else { return scrollView }
+        // Never touch `layoutManager`: reading it downgrades TextKit 2 and lays out the whole clip.
+        textView.isEditable = false
+        textView.isSelectable = true
+        textView.isRichText = false
+        textView.drawsBackground = false
+        textView.allowsUndo = false
+        textView.isAutomaticLinkDetectionEnabled = false
+        textView.isAutomaticDataDetectionEnabled = false
+        textView.isAutomaticQuoteSubstitutionEnabled = false
+        textView.isAutomaticDashSubstitutionEnabled = false
+        textView.isAutomaticTextReplacementEnabled = false
+        textView.isAutomaticSpellingCorrectionEnabled = false
+        textView.isContinuousSpellCheckingEnabled = false
+        textView.isGrammarCheckingEnabled = false
+        textView.textColor = .labelColor
+        textView.textContainerInset = .zero
+        textView.textContainer?.lineFragmentPadding = 0
+        textView.textContainer?.widthTracksTextView = true
+        textView.isHorizontallyResizable = false
+        textView.isVerticallyResizable = true
+        textView.autoresizingMask = [.width]
+        textView.setAccessibilityLabel(String(localized: "Clipboard entry"))
+        return scrollView
+    }
+
+    static func apply(
+        itemID: ClipboardItem.ID, text: String, font: NSFont, to scrollView: NSScrollView,
+        coordinator: Coordinator
+    ) {
+        guard let textView = scrollView.documentView as? NSTextView else { return }
+        let switchedItem = coordinator.itemID != itemID
+        let fontChanged = coordinator.font != font
+        let textChanged = coordinator.text != text
+        if fontChanged {
+            textView.font = font
+            coordinator.font = font
+        }
+        guard switchedItem || textChanged else { return }
+        coordinator.itemID = itemID
+        coordinator.text = text
+        if textChanged {
+            textView.string = text
+            textView.font = font
+            textView.textColor = .labelColor
+        }
+        if switchedItem {
+            textView.setSelectedRange(NSRange(location: 0, length: 0))
+            textView.scroll(.zero)
         }
     }
 }
@@ -473,7 +559,7 @@ private struct ClipboardInfoSection: View {
         let text = item.kind == .text ? item.text : nil
         let url = imageURL
         let filePath = item.filePath
-        details = await Task.detached(priority: .userInitiated) {
+        let loaded = await Task.detached(priority: .userInitiated) {
             var details = Details()
             if let text {
                 details.characters = text.count
@@ -491,6 +577,8 @@ private struct ClipboardInfoSection: View {
             }
             return details
         }.value
+        guard !Task.isCancelled else { return }
+        details = loaded
     }
 
     /// Single pass: `split(whereSeparator:)` allocates per word, which a multi-MB copy feels.

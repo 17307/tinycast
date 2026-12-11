@@ -175,6 +175,60 @@ final class ClipboardCoordinatorTests {
         #expect(palette.selection == 2)
     }
 
+    @Test func textPreviewUsesTextKit2AndUpdatesWithoutDowngrading() throws {
+        let scrollView = ClipboardTextPreview.makeScrollView()
+        let textView = try #require(scrollView.documentView as? NSTextView)
+        let coordinator = ClipboardTextPreview.Coordinator()
+        let regularFont = InterfaceMetrics.standard.typography.textNSFont(.subheadline, monospaced: true)
+        let largeFont = InterfaceSize.large.metrics.typography.textNSFont(.subheadline, monospaced: true)
+        let firstID = UUID()
+        let firstText = String(repeating: "line of clipboard text\n", count: 1400)
+
+        ClipboardTextPreview.apply(
+            itemID: firstID, text: firstText, font: regularFont, to: scrollView,
+            coordinator: coordinator)
+        #expect(textView.textLayoutManager != nil)
+        #expect(textView.string == firstText)
+        #expect(textView.font == regularFont)
+        #expect(textView.textColor == .labelColor)
+
+        let selection = NSRange(location: 5, length: 12)
+        textView.setSelectedRange(selection)
+        ClipboardTextPreview.apply(
+            itemID: firstID, text: firstText, font: regularFont, to: scrollView,
+            coordinator: coordinator)
+        #expect(textView.selectedRange() == selection)
+
+        ClipboardTextPreview.apply(
+            itemID: firstID, text: "edited in place", font: largeFont, to: scrollView,
+            coordinator: coordinator)
+        #expect(textView.string == "edited in place")
+        #expect(textView.font == largeFont)
+
+        textView.setSelectedRange(NSRange(location: 0, length: 6))
+        ClipboardTextPreview.apply(
+            itemID: UUID(), text: "second clip", font: largeFont, to: scrollView,
+            coordinator: coordinator)
+        #expect(textView.string == "second clip")
+        #expect(textView.selectedRange() == NSRange(location: 0, length: 0))
+        #expect(textView.textLayoutManager != nil)
+    }
+
+    nonisolated static let headerCases: [(String, String)] = [
+        ("", ""),
+        ("   \n\t  ", ""),
+        ("  hello\n\t  world  ", "hello world"),
+        (String(repeating: "a", count: 39) + "   ", String(repeating: "a", count: 39)),
+        (String(repeating: "a", count: 39) + "   b", String(repeating: "a", count: 39) + " "),
+        (String(repeating: "word ", count: 10_000), String(repeating: "word ", count: 8))
+    ]
+
+    @Test(arguments: headerCases)
+    func actionsMenuHeaderCollapsesWhitespaceAndCapsLength(_ input: String, _ expected: String) {
+        let item = ClipboardItem(text: input, sourceBundleID: nil)
+        #expect(ClipboardActionsMenu.headerText(item) == expected)
+    }
+
     /// Marked rows are Tinycast's own writes, which capture skips instead of recording a new entry.
     private var boardIsMarked: Bool {
         board.types?.contains(ClipboardManager.internalType) == true
