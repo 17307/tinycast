@@ -244,6 +244,65 @@ final class AppSettings {
         }
     }
 
+    var primaryFont: String? {
+        didSet {
+            let normalized = AppFontSelection.normalized(primaryFont)
+            if primaryFont != normalized {
+                primaryFont = normalized
+                return
+            }
+            guard let normalized else {
+                defaults.removeObject(forKey: Key.primaryFont.rawValue)
+                return
+            }
+            defaults.set(normalized, forKey: Key.primaryFont.rawValue)
+        }
+    }
+
+    var chineseFont: String? {
+        didSet {
+            let normalized = AppFontSelection.normalized(chineseFont)
+            if chineseFont != normalized {
+                chineseFont = normalized
+                return
+            }
+            guard let normalized else {
+                defaults.removeObject(forKey: Key.chineseFont.rawValue)
+                return
+            }
+            defaults.set(normalized, forKey: Key.chineseFont.rawValue)
+        }
+    }
+
+    var monospaceFont: String? {
+        didSet {
+            let normalized = AppFontSelection.normalized(monospaceFont)
+            if monospaceFont != normalized {
+                monospaceFont = normalized
+                return
+            }
+            guard let normalized else {
+                defaults.removeObject(forKey: Key.monospaceFont.rawValue)
+                return
+            }
+            defaults.set(normalized, forKey: Key.monospaceFont.rawValue)
+        }
+    }
+
+    var fontSelection: AppFontSelection {
+        AppFontSelection(primary: primaryFont, chinese: chineseFont, monospace: monospaceFont)
+    }
+
+    /// Palette and floating siblings: scaled by Interface Size and dressed in configured fonts.
+    var interfaceMetrics: InterfaceMetrics {
+        InterfaceMetrics(scale: interfaceSize.scale, fonts: fontSelection)
+    }
+
+    /// Settings, Notes, AI Chat and other unscaled windows: scale 1 with configured fonts.
+    var standardFontMetrics: InterfaceMetrics {
+        InterfaceMetrics(scale: 1, fonts: fontSelection)
+    }
+
     /// Summon the launcher as a slim search bar that expands into the full list on typing.
     var compactMode: Bool {
         didSet { defaults.set(compactMode, forKey: Key.compactMode.rawValue) }
@@ -749,6 +808,9 @@ final class AppSettings {
         case .language: adopt(\.language, from: stored)
         case .calcNumberStyle: adopt(\.calcNumberStyle, from: stored)
         case .interfaceSize: adopt(\.interfaceSize, from: stored)
+        case .primaryFont: adopt(\.primaryFont, from: stored)
+        case .chineseFont: adopt(\.chineseFont, from: stored)
+        case .monospaceFont: adopt(\.monospaceFont, from: stored)
         case .compactMode: adopt(\.compactMode, from: stored)
         case .compactBarCommands: adopt(\.compactBarCommands, from: stored)
         case .searchScopes: adopt(\.searchScopes, from: stored)
@@ -923,6 +985,9 @@ final class AppSettings {
         interfaceSize =
             defaults.string(forKey: Key.interfaceSize.rawValue).flatMap(InterfaceSize.init)
             ?? .standard
+        primaryFont = AppFontSelection.normalized(defaults.string(forKey: Key.primaryFont.rawValue))
+        chineseFont = AppFontSelection.normalized(defaults.string(forKey: Key.chineseFont.rawValue))
+        monospaceFont = AppFontSelection.normalized(defaults.string(forKey: Key.monospaceFont.rawValue))
         compactMode =
             defaults.object(forKey: Key.compactMode.rawValue) == nil
             || defaults.bool(forKey: Key.compactMode.rawValue)

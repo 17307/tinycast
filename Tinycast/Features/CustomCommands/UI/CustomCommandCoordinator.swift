@@ -27,6 +27,7 @@ final class CustomCommandCoordinator: CustomCommandHandling {
     private unowned let core: AppCore
     /// Built on first use; the window inside it waits for a run that actually shows output.
     @ObservationIgnored private lazy var outputPresenter = CommandOutputPresenter(
+        settings: settings,
         activation: activationPolicy,
         rerun: { [unowned self] in self.rerunOutput(id: $0) },
         stop: { [unowned self] in self.stopOutputRun(id: $0) },

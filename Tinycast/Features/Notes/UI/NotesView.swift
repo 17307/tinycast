@@ -2,6 +2,7 @@ import SwiftUI
 
 struct NotesView: View {
     @Environment(NotesCoordinator.self) private var notes
+    @Environment(\.metrics) private var metrics
     /// Measured, since the capsule scales with Interface Size and grows a button while fitting is off.
     @State private var actionsWidth: CGFloat = 0
 
@@ -35,7 +36,7 @@ struct NotesView: View {
 
     private var title: some View {
         Text(notes.activeTitle)
-            .font(Theme.Typography.noteTitle)
+            .font(metrics.typography.noteTitle)
             .lineLimit(1)
             .truncationMode(.tail)
             .padding(.horizontal, titleInset)
@@ -60,6 +61,7 @@ struct NotesView: View {
             NoteEditorView(
                 input: notes.editorInput,
                 rendersMarkdown: notes.rendersMarkdown,
+                fonts: metrics.fonts,
                 onSourceChange: notes.updateSource,
                 onCharacterCountChange: notes.updateCounts,
                 onFormattingChange: notes.updateFormatting,
@@ -95,7 +97,7 @@ struct NotesView: View {
             SymbolImage(name: "text.page", size: Theme.Size.noteEmptyGlyph)
                 .foregroundStyle(Theme.Colors.textTertiary)
             Text("No Notes")
-                .font(Theme.Typography.rowTitle)
+                .font(metrics.typography.rowTitle)
                 .foregroundStyle(Theme.Colors.textSecondary)
             Button("Create Note", action: notes.createNote)
                 .buttonStyle(.plain)

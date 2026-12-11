@@ -83,6 +83,7 @@ struct SettingsSidebarView: View {
 }
 
 private struct SettingsSearchResultRow: View {
+    @Environment(\.metrics) private var metrics
     let entry: SettingsSearchEntry
 
     var body: some View {
@@ -90,7 +91,7 @@ private struct SettingsSearchResultRow: View {
             VStack(alignment: .leading, spacing: Theme.Spacing.xxs) {
                 Text(entry.title).lineLimit(1)
                 Text(entry.breadcrumb)
-                    .font(.caption)
+                    .font(metrics.typography.textStyle(.caption1))
                     .foregroundStyle(.secondary)
                     .lineLimit(1)
                     .truncationMode(.middle)

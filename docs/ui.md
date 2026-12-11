@@ -218,6 +218,16 @@ hand-written weight table: on macOS `.headline` is Bold and `.caption2` is Mediu
 _lightens_ them the moment the user leaves the default size. `menuSymbol` is the deliberate exception:
 it is an explicitly-sized glyph treatment, not a system text style, so scaling preserves Medium.
 
+General → Appearance exposes three optional font overrides (`AppSettings.primaryFont`,
+`chineseFont`, `monospaceFont`), bundled as `AppFontSelection` and resolved through
+`AppFontResolver`. Leaving all three unset preserves the system text styles verbatim. When set,
+`primaryFont` supplies the base face, `monospaceFont` supplies code and terminal faces, and
+`chineseFont` is attached via `NSFontDescriptor.AttributeName.cascadeList` so mixed English and
+Chinese text renders seamlessly across the palette, floating panels, Notes, AI Chat and Settings;
+bold/italic trait conversions re-attach the Chinese cascade because AppKit's trait conversion strips
+descriptor cascades. Scaled surfaces read `settings.interfaceMetrics` while unscaled windows read
+`settings.standardFontMetrics` via `standardFontMetrics(_:)`.
+
 ### Colors (`Theme.Colors`): the alpha ramp
 
 The **Dark column is the design and is frozen**; each value is the literal the forced-dark build

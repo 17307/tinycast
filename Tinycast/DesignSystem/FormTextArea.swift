@@ -49,10 +49,7 @@ struct FormTextArea: NSViewRepresentable {
         context.coordinator.input = self
         context.coordinator.isUpdating = true
         defer { context.coordinator.isUpdating = false }
-        let bodyFont = metrics.typography.textNSFont(.body)
-        let font =
-            isCode
-            ? NSFont.monospacedSystemFont(ofSize: bodyFont.pointSize, weight: .regular) : bodyFont
+        let font = metrics.typography.textNSFont(.body, monospaced: isCode)
         if view.font != font { view.font = font }
         let color = NSColor(Theme.Colors.textPrimary)
         if view.textColor != color { view.textColor = color }

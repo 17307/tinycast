@@ -43,6 +43,7 @@ final class NoteSwitcherWindowController: NSObject, NSWindowDelegate {
         if let panel { return panel }
         let root = NoteSwitcherView { [weak self] in self?.resize(toContentHeight: $0) }
             .environment(coordinator)
+            .standardFontMetrics(coordinator.fontSettings)
             .motionScope()
         let hosting = NSHostingView(rootView: root)
         hosting.sizingOptions = []

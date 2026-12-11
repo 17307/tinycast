@@ -42,6 +42,9 @@ enum SettingsFileSchema {
         case .animationsEnabled: return bind(settings, \.animationsEnabled)
         case .iconStyle: return bind(settings, \.iconStyle)
         case .interfaceSize: return bind(settings, \.interfaceSize)
+        case .primaryFont: return bind(settings, \.primaryFont, accept: fontFamily)
+        case .chineseFont: return bind(settings, \.chineseFont, accept: fontFamily)
+        case .monospaceFont: return bind(settings, \.monospaceFont, accept: fontFamily)
         case .compactMode: return bind(settings, \.compactMode)
         case .compactBarCommands:
             return bind(settings, \.compactBarCommands) {
@@ -175,6 +178,12 @@ enum SettingsFileSchema {
     private static func folder(_ path: String?) -> String?? {
         guard let path else { return .some(nil) }
         return AppPaths.isFolderPath(path) ? path : nil
+    }
+
+    /// Null follows the system font; an empty string is rejected rather than silently cleared.
+    private static func fontFamily(_ name: String?) -> String?? {
+        guard let name else { return .some(nil) }
+        return AppFontSelection.normalized(name).map { .some($0) }
     }
 }
 

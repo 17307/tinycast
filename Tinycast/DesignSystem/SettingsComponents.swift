@@ -67,6 +67,7 @@ struct SettingsInfoRow: View {
 }
 
 struct SettingsFeatureToggleLabel: View {
+    @Environment(\.metrics) private var metrics
     let anchor: SettingsAnchor
     let title: LocalizedStringResource
     let subtitle: LocalizedStringResource
@@ -78,7 +79,7 @@ struct SettingsFeatureToggleLabel: View {
                 SettingsRowTitle(anchor, title)
                     .fontWeight(.semibold)
                 Text(subtitle)
-                    .font(.subheadline)
+                    .font(metrics.typography.textStyle(.subheadline))
                     .foregroundStyle(.secondary)
             }
         }
@@ -87,6 +88,7 @@ struct SettingsFeatureToggleLabel: View {
 
 /// Not `LabeledContent`: its selectable text field eats the taps a `ShortcutRecorder` needs.
 struct SettingsRow<Icon: View, Trailing: View>: View {
+    @Environment(\.metrics) private var metrics
     let title: String
     var subtitle: String?
     var subtitleLineLimit = 1
@@ -111,7 +113,7 @@ struct SettingsRow<Icon: View, Trailing: View>: View {
                 .lineLimit(1)
                 if let subtitle {
                     Text(subtitle)
-                        .font(.caption)
+                        .font(metrics.typography.textStyle(.caption1))
                         .foregroundStyle(.secondary)
                         .lineLimit(subtitleLineLimit)
                         .fixedSize(horizontal: false, vertical: true)
@@ -409,6 +411,7 @@ private struct AliasTextField: NSViewRepresentable {
     @Binding var focused: Bool
     let onCancel: () -> Void
     @Environment(\.isEnabled) private var isEnabled
+    @Environment(\.metrics) private var metrics
 
     func makeCoordinator() -> Coordinator { Coordinator(self) }
 
@@ -420,7 +423,7 @@ private struct AliasTextField: NSViewRepresentable {
         editor.allowsUndo = true
         editor.drawsBackground = false
         editor.backgroundColor = .clear
-        editor.font = .systemFont(ofSize: NSFont.smallSystemFontSize)
+        editor.font = metrics.typography.customNSFont(size: NSFont.smallSystemFontSize)
         editor.textContainerInset = NSSize(width: 0, height: 5.5)
         editor.textContainer?.lineFragmentPadding = 0
         editor.textContainer?.maximumNumberOfLines = 1
@@ -432,6 +435,8 @@ private struct AliasTextField: NSViewRepresentable {
 
     func updateNSView(_ editor: NSTextView, context: Context) {
         context.coordinator.field = self
+        let font = metrics.typography.customNSFont(size: NSFont.smallSystemFontSize)
+        if editor.font != font { editor.font = font }
         if editor.string != text { editor.string = text }
         editor.isEditable = isEnabled
         editor.isSelectable = isEnabled

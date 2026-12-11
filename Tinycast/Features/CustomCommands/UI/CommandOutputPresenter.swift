@@ -39,6 +39,7 @@ final class CommandOutputPresenter {
 
     private(set) var run: CommandRun?
 
+    @ObservationIgnored private let settings: AppSettings
     @ObservationIgnored private let activation: ActivationPolicy
     @ObservationIgnored private let rerun: (UUID) -> Void
     @ObservationIgnored private let stop: (UUID) -> Void
@@ -49,9 +50,11 @@ final class CommandOutputPresenter {
         closesOnEscape: true)
 
     init(
+        settings: AppSettings,
         activation: ActivationPolicy, rerun: @escaping (UUID) -> Void,
         stop: @escaping (UUID) -> Void, openSettings: @escaping () -> Void
     ) {
+        self.settings = settings
         self.activation = activation
         self.rerun = rerun
         self.stop = stop
@@ -65,7 +68,7 @@ final class CommandOutputPresenter {
             commandID: commandID, name: name, commandText: commandText, symbol: symbol,
             startedAt: Date())
         self.run = run
-        window.show { CommandOutputView(presenter: self) }
+        window.show { CommandOutputView(presenter: self).standardFontMetrics(self.settings) }
         return run.id
     }
 

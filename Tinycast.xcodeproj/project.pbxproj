@@ -48,6 +48,9 @@
 		09C2F66D963E4E07A5A4F346 /* RaycastClipboardImport.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2B154C9F1BC46B39E2283527 /* RaycastClipboardImport.swift */; };
 		09D93953BADD80303BF50AEA /* ClipboardTextTests+Store.swift in Sources */ = {isa = PBXBuildFile; fileRef = 199549E92C54E5D5BBF6C093 /* ClipboardTextTests+Store.swift */; };
 		0A086C5452FD9FCE68AF4E46 /* InputSourceSwitcher.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2FCD070CDE64691E5F6ED28D /* InputSourceSwitcher.swift */; };
+		F0A100020001000100010001 /* AppFontSelection.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0A100010001000100010001 /* AppFontSelection.swift */; };
+		F0A100040001000100010001 /* InstalledFontCatalog.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0A100030001000100010001 /* InstalledFontCatalog.swift */; };
+		F0A100060001000100010001 /* AppFontSelectionTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0A100050001000100010001 /* AppFontSelectionTests.swift */; };
 		0A238E823704B904EFFB4F22 /* BundleLocalization.swift in Sources */ = {isa = PBXBuildFile; fileRef = B3085C57A94FFF35FF74EC86 /* BundleLocalization.swift */; };
 		0A6B142F6DCEF83FEFF5EF1F /* CompactShortcutsSection.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0CD9BD942CF0C95ECEFC41F4 /* CompactShortcutsSection.swift */; };
 		0A6FDD413D8FEDDA413B69A6 /* ClipboardTextHelper in Embed Dependencies */ = {isa = PBXBuildFile; fileRef = CEE5FA2E56073002C2DA6D6A /* ClipboardTextHelper */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
@@ -1434,6 +1437,9 @@
 		2F2AB4F8EE7D99E095CD26E9 /* RoomsList.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RoomsList.swift; sourceTree = "<group>"; };
 		2F8D631AA36E77950F0835C5 /* RaycastTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RaycastTests.swift; sourceTree = "<group>"; };
 		2FCD070CDE64691E5F6ED28D /* InputSourceSwitcher.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InputSourceSwitcher.swift; sourceTree = "<group>"; };
+		F0A100010001000100010001 /* AppFontSelection.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppFontSelection.swift; sourceTree = "<group>"; };
+		F0A100030001000100010001 /* InstalledFontCatalog.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InstalledFontCatalog.swift; sourceTree = "<group>"; };
+		F0A100050001000100010001 /* AppFontSelectionTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppFontSelectionTests.swift; sourceTree = "<group>"; };
 		301BA9123035D6BFB808F763 /* SnippetKeywordListener.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SnippetKeywordListener.swift; sourceTree = "<group>"; };
 		30712AF270CDA8D67F6C5E83 /* HyperKeyDiagnostics.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HyperKeyDiagnostics.swift; sourceTree = "<group>"; };
 		30BBF211CE6A076EAF8D6C33 /* ExtensionManifest.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExtensionManifest.swift; sourceTree = "<group>"; };
@@ -2421,6 +2427,7 @@
 				BFB023D167225228757CC4B2 /* HealthTicker.swift */,
 				EBBE9EB084808581126AAB6B /* HIDEventSystem.swift */,
 				2FCD070CDE64691E5F6ED28D /* InputSourceSwitcher.swift */,
+				F0A100030001000100010001 /* InstalledFontCatalog.swift */,
 				CC02192DE787DBE081C589B8 /* KeychainSecretStore.swift */,
 				3BA9F5F7226AD5A91835AF5C /* LaunchAtLogin.swift */,
 				0FBDED0B1E001A3F58DCAD5F /* LaunchedExecutable.swift */,
@@ -2706,6 +2713,7 @@
 			children = (
 				6F218021C90FC685A2DF21CE /* Interaction */,
 				16F1DA610F3D792F6B08AFE5 /* Scrolling */,
+				F0A100010001000100010001 /* AppFontSelection.swift */,
 				4395BACF833C810961A248F0 /* BarButton.swift */,
 				83C1547747C05B26C90F49D1 /* BrandArtwork.swift */,
 				3A068600862BC729F0565D67 /* ColorDot.swift */,
@@ -3654,6 +3662,7 @@
 			isa = PBXGroup;
 			children = (
 				9729579F3C1422C5D9C8F974 /* AppearanceTests.swift */,
+				F0A100050001000100010001 /* AppFontSelectionTests.swift */,
 				F54F41A093A2A5E99C393390 /* FormInputTests.swift */,
 				69355E855F32878E5D10FCC6 /* InterfaceSizeTests.swift */,
 				E4DEC94F03A1AD43EFDF4077 /* KeyboardFocusTests.swift */,
@@ -5766,6 +5775,8 @@
 				30AF44B8B075FFB9080A686D /* InjectionTarget.swift in Sources */,
 				9E70D827FD1745DDAA2BC921 /* InlineArgumentFields.swift in Sources */,
 				0A086C5452FD9FCE68AF4E46 /* InputSourceSwitcher.swift in Sources */,
+				F0A100020001000100010001 /* AppFontSelection.swift in Sources */,
+				F0A100040001000100010001 /* InstalledFontCatalog.swift in Sources */,
 				6D241F01F4BB98AAE1720330 /* InstalledAI.swift in Sources */,
 				FD9797BBEB6ADB0661AC4177 /* InstalledAIEnvironmentKeychain.swift in Sources */,
 				6D61C5110CA0B20BADA72002 /* InstalledAILaunch.swift in Sources */,
@@ -6332,6 +6343,7 @@
 				54C1E4292EDBFCD77BD4E86F /* HyperKeyTests.swift in Sources */,
 				C62FB3849F47EA7ADC255B85 /* IconCacheTests.swift in Sources */,
 				BFDF1457D97D9502C951CB56 /* InterfaceSizeTests.swift in Sources */,
+				F0A100060001000100010001 /* AppFontSelectionTests.swift in Sources */,
 				B7A8E5781A4CCCD5CF3BABA7 /* KeyboardFocusTests.swift in Sources */,
 				8D85FD27E833AA9E3138710E /* LanguageTests.swift in Sources */,
 				749A8E34D47E29DBA784E518 /* LauncherFileTests.swift in Sources */,

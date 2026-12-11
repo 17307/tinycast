@@ -5,11 +5,17 @@ struct InterfaceMetrics: Equatable, Sendable {
     static let standard = InterfaceMetrics(scale: 1)
 
     let scale: CGFloat
+    let fonts: AppFontSelection
+
+    init(scale: CGFloat, fonts: AppFontSelection = .system) {
+        self.scale = scale
+        self.fonts = fonts
+    }
 
     var spacing: Spacing { Spacing(scale: scale) }
     var radius: Radius { Radius(scale: scale) }
     var size: Size { Size(scale: scale) }
-    var typography: Typography { Typography(scale: scale) }
+    var typography: Typography { Typography(scale: scale, fonts: fonts) }
 
     /// For a tuned length a surface owns itself, where `Theme` states no token for it.
     func scaled(_ value: CGFloat) -> CGFloat { scaledPoints(value, scale) }
@@ -142,18 +148,30 @@ struct InterfaceMetrics: Equatable, Sendable {
     }
 
     /// `NSFont` is the only public source of a text style's size and face.
-    struct Typography: Sendable {
+    struct Typography: Equatable, Sendable {
         let scale: CGFloat
+        let fonts: AppFontSelection
+
+        init(scale: CGFloat, fonts: AppFontSelection = .system) {
+            self.scale = scale
+            self.fonts = fonts
+        }
 
         var searchFieldSize: CGFloat { scaledPoints(Theme.Typography.searchFieldSize, scale) }
         var searchField: Font {
-            scale == 1
+            guard fonts.primary == nil, fonts.chinese == nil else {
+                return AppFontResolver.font(size: searchFieldSize, weight: .regular, selection: fonts)
+            }
+            return scale == 1
                 ? Theme.Typography.searchField
                 : .system(size: searchFieldSize, weight: .regular)
         }
         /// Isolated because `Theme`'s twin is, not because resolving a font needs main.
         @MainActor var searchFieldNSFont: NSFont {
-            scale == 1
+            guard fonts.primary == nil, fonts.chinese == nil else {
+                return AppFontResolver.nsFont(size: searchFieldSize, weight: .regular, selection: fonts)
+            }
+            return scale == 1
                 ? Theme.Typography.searchFieldNSFont
                 : NSFont.systemFont(ofSize: searchFieldSize, weight: .regular)
         }
@@ -175,27 +193,69 @@ struct InterfaceMetrics: Equatable, Sendable {
         var markdownHeading2: Font { font(Theme.Typography.markdownHeading2, .title3, .semibold) }
         var markdownHeading3: Font { font(Theme.Typography.markdownHeading3, .headline) }
         var code: Font {
-            scale == 1
+            guard fonts.monospace == nil, fonts.chinese == nil else {
+                return AppFontResolver.font(
+                    for: .callout, scale: scale, monospaced: true, selection: fonts)
+            }
+            return scale == 1
                 ? Theme.Typography.code
                 : .system(size: nsFont(.callout).pointSize, design: .monospaced)
         }
-        var inlineCode: Font { font(Theme.Typography.inlineCode, .body).monospaced() }
+        var inlineCode: Font {
+            guard fonts.monospace == nil, fonts.chinese == nil else {
+                return AppFontResolver.font(
+                    for: .body, scale: scale, monospaced: true, selection: fonts)
+            }
+            return font(Theme.Typography.inlineCode, .body).monospaced()
+        }
         var bar: Font { font(Theme.Typography.bar, .callout, .medium) }
         var chip: Font { font(Theme.Typography.chip, .callout) }
-        @MainActor var chipNSFont: NSFont { scale == 1 ? Theme.Typography.chipNSFont : nsFont(.callout) }
+        @MainActor var chipNSFont: NSFont {
+            guard fonts.primary == nil, fonts.chinese == nil else {
+                return AppFontResolver.nsFont(for: .callout, scale: scale, selection: fonts)
+            }
+            return scale == 1 ? Theme.Typography.chipNSFont : nsFont(.callout)
+        }
         var disclosure: Font { font(Theme.Typography.disclosure, .caption1, .semibold) }
         var menuRow: Font { font(Theme.Typography.menuRow, .body) }
         var menuShortcut: Font { font(Theme.Typography.menuShortcut, .callout) }
         var menuIcon: Font { font(Theme.Typography.menuIcon, .body) }
+        var noteTitle: Font { font(Theme.Typography.noteTitle, .headline) }
+
+        func textStyle(
+            _ style: NSFont.TextStyle, weight: Font.Weight? = nil, monospaced: Bool = false
+        ) -> Font {
+            AppFontResolver.font(
+                for: style, scale: scale, weight: weight, monospaced: monospaced, selection: fonts)
+        }
+
+        func custom(
+            size: CGFloat, weight: Font.Weight = .regular, monospaced: Bool = false
+        ) -> Font {
+            AppFontResolver.font(
+                size: scaledPoints(size, scale), weight: weight, monospaced: monospaced,
+                selection: fonts)
+        }
 
         /// The AppKit twin of a text style, for text an `NSTextView` draws beside SwiftUI's own.
         func textNSFont(
             _ style: NSFont.TextStyle, weight: NSFont.Weight? = nil, monospaced: Bool = false
         ) -> NSFont {
-            let base = nsFont(style)
-            if monospaced { return .monospacedSystemFont(ofSize: base.pointSize, weight: weight ?? .regular) }
-            guard let weight else { return base }
-            return .systemFont(ofSize: base.pointSize, weight: weight)
+            AppFontResolver.nsFont(
+                for: style, scale: scale, weight: weight, monospaced: monospaced, selection: fonts)
+        }
+
+        func customNSFont(
+            size: CGFloat, weight: NSFont.Weight = .regular, monospaced: Bool = false
+        ) -> NSFont {
+            AppFontResolver.nsFont(
+                size: scaledPoints(size, scale), weight: weight, monospaced: monospaced,
+                selection: fonts)
+        }
+
+        @MainActor
+        func adding(_ traits: NSFontDescriptor.SymbolicTraits, to font: NSFont) -> NSFont {
+            AppFontResolver.adding(traits, to: font, selection: fonts)
         }
 
         /// Like `Theme`'s own: the style carries the face, an explicit weight overrides it.
@@ -204,9 +264,13 @@ struct InterfaceMetrics: Equatable, Sendable {
         )
             -> Font
         {
-            guard scale != 1 else { return base }
-            let scaled = Font(nsFont(style))
-            return weight.map(scaled.weight) ?? scaled
+            if fonts.primary == nil, fonts.chinese == nil {
+                guard scale != 1 else { return base }
+                let scaled = Font(nsFont(style))
+                return weight.map(scaled.weight) ?? scaled
+            }
+            return AppFontResolver.font(
+                for: style, scale: scale, weight: weight, selection: fonts)
         }
 
         /// Its own descriptor, so `.headline` stays Bold and `.caption2` Medium, not lighter.
@@ -226,4 +290,12 @@ private func scaledPoints(_ value: CGFloat, _ scale: CGFloat) -> CGFloat {
 extension EnvironmentValues {
     /// `.standard` by default, so a shared `DesignSystem` view outside the palette never scales.
     @Entry var metrics = InterfaceMetrics.standard
+}
+
+extension View {
+    /// Injects `metrics` and, when custom fonts are configured, sets the default text font.
+    func interfaceMetrics(_ metrics: InterfaceMetrics) -> some View {
+        environment(\.metrics, metrics)
+            .font(metrics.fonts.isSystem ? nil : metrics.typography.rowTitle)
+    }
 }

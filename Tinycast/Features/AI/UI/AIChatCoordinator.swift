@@ -82,8 +82,13 @@ final class AIChatCoordinator {
         let find = ChatFindState()
         window.show(chrome: AIChatWindowChrome(coordinator: self, chats: chats, find: find)) {
             AIChatSplitViewController(
-                sidebar: AIChatSidebarView().environment(self),
-                detail: AIChatDetailView().environment(self).environment(find))
+                sidebar: AIChatSidebarView()
+                    .environment(self)
+                    .standardFontMetrics(self.settings),
+                detail: AIChatDetailView()
+                    .environment(self)
+                    .environment(find)
+                    .standardFontMetrics(self.settings))
         }
     }
 

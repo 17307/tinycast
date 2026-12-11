@@ -124,6 +124,7 @@ private struct SnippetRow: View {
 }
 
 struct SnippetPreview: View {
+    @Environment(\.metrics) private var metrics
     let record: StoredSnippet?
 
     var body: some View {
@@ -132,7 +133,7 @@ struct SnippetPreview: View {
                 // The raw template: expanding here would read the clipboard on every arrow key.
                 ScrollView {
                     Text(record.snippet.text)
-                        .font(.system(.subheadline, design: .monospaced))
+                        .font(metrics.typography.textStyle(.subheadline, monospaced: true))
                         .textSelection(.enabled)
                         .frame(maxWidth: .infinity, alignment: .topLeading)
                 }

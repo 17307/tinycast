@@ -524,6 +524,7 @@ final class AppCore {
         applyAppearance()
         applyMotion()
         applyIconStyle()
+        applyFonts()
         observeEffectiveAppearance()
         appIndex.start(settings: settings)
         Task { await appIndex.refresh() }
@@ -794,6 +795,12 @@ final class AppCore {
         track({ _ = $0.iconStyle }, reproject: { $0.applyIconStyle() })
         track(
             {
+                _ = $0.primaryFont
+                _ = $0.chineseFont
+                _ = $0.monospaceFont
+            }, reproject: { $0.applyFonts() })
+        track(
+            {
                 _ = $0.dictationEnabled
                 _ = $0.dictationMode
             },
@@ -947,6 +954,10 @@ final class AppCore {
 
     private func applyIconStyle() {
         IconCache.style.tilesFollowSystem = settings.iconStyle == .system
+    }
+
+    private func applyFonts() {
+        NoteMarkdownTypography.fonts = settings.fontSelection
     }
 
     private var isLanguagePending: Bool { settings.language.rawValue != launchLocalization }

@@ -153,6 +153,15 @@ enum SettingsSearchCatalog {
             .generalAppearance, "Interface size",
             keywords: ["text size", "font size", "scale", "zoom", "bigger", "larger", "legible"]),
         .init(
+            .generalAppearance, "Primary font",
+            keywords: ["font", "typeface", "english", "latin", "typography", "text"]),
+        .init(
+            .generalAppearance, "Chinese font",
+            keywords: ["font", "typeface", "cjk", "han", "typography", "chinese"]),
+        .init(
+            .generalAppearance, "Monospace font",
+            keywords: ["font", "code", "fixed", "mono", "typography", "terminal"]),
+        .init(
             .generalAppearance, "Window mode",
             keywords: ["compact", "expanded", "slim", "search bar", "small"]),
         .init(
