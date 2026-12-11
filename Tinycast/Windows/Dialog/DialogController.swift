@@ -249,11 +249,11 @@ final class DialogController: NSObject, NSWindowDelegate {
         if let index { presentation.onChoose(index) }
     }
 
-    private var metrics: InterfaceMetrics { settings.interfaceSize.metrics }
+    private var metrics: InterfaceMetrics { settings.interfaceMetrics }
 
     private func hostingView(_ view: some View, width: CGFloat, minHeight: CGFloat) -> NSView {
         let hosting = NSHostingView(
-            rootView: AnyView(view.environment(\.metrics, metrics).motionScope()))
+            rootView: AnyView(view.interfaceMetrics(metrics).motionScope()))
         // Measure at the fixed width first: the message wraps, so height follows width.
         hosting.setFrameSize(NSSize(width: width, height: minHeight))
         let fitted = hosting.fittingSize

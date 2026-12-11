@@ -24,6 +24,7 @@ final class SupportCoordinator {
         window.show {
             SupportWindowView(support: self)
                 .environment(self.core.settings)
+                .standardFontMetrics(self.core.settings)
         }
     }
 

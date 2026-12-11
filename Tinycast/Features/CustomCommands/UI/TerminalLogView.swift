@@ -4,8 +4,9 @@ import SwiftUI
 /// An `NSTextView`, not `Text`: only the text system appends without re-laying out.
 struct TerminalLogView: NSViewRepresentable {
     let run: CommandRun
+    @Environment(\.metrics) private var metrics
 
-    private static let font = NSFont.monospacedSystemFont(ofSize: 12, weight: .regular)
+    private static let fontSize: CGFloat = 12
     private static let inset = CGSize(width: Theme.Spacing.xxl, height: Theme.Spacing.xs)
     /// Within this of the bottom counts as following along, matching the chat transcript's band.
     private static let tailSlack = Theme.Spacing.chatFollowTailSlack
@@ -17,6 +18,7 @@ struct TerminalLogView: NSViewRepresentable {
         var runID: UUID?
         var generation = -1
         var revision = 0
+        var fonts: AppFontSelection?
         var interpreter = ANSIInterpreter()
     }
 
@@ -41,7 +43,9 @@ struct TerminalLogView: NSViewRepresentable {
         let coordinator = context.coordinator
         let following = isAtBottom(scrollView)
 
-        let isSameRun = coordinator.runID == run.id && coordinator.generation == run.generation
+        let isSameRun =
+            coordinator.runID == run.id && coordinator.generation == run.generation
+            && coordinator.fonts == metrics.fonts
         guard !isSameRun || run.revision != coordinator.revision else { return }
 
         // One step on is streaming and costs only the new text; anything else is drawn whole.
@@ -53,7 +57,10 @@ struct TerminalLogView: NSViewRepresentable {
         coordinator.runID = run.id
         coordinator.generation = run.generation
         coordinator.revision = run.revision
-        coordinator.interpreter.render(isAppend ? run.delta : run.log, into: storage, font: Self.font)
+        coordinator.fonts = metrics.fonts
+        let font = metrics.typography.customNSFont(size: Self.fontSize, monospaced: true)
+        coordinator.interpreter.render(
+            isAppend ? run.delta : run.log, into: storage, font: font, fonts: metrics.fonts)
         if following { textView.scrollToEndOfDocument(nil) }
     }
 
@@ -72,14 +79,18 @@ struct ANSIInterpreter {
     /// A control sequence can be split across reads, so a partial one waits for the rest.
     private var partial = ""
 
-    mutating func render(_ text: String, into storage: NSTextStorage, font: NSFont) {
+    @MainActor
+    mutating func render(
+        _ text: String, into storage: NSTextStorage, font: NSFont,
+        fonts: AppFontSelection = .system
+    ) {
         var run = ""
         var characters = Array(partial + text)[...]
         partial = ""
 
         func flush() {
             guard !run.isEmpty else { return }
-            storage.append(NSAttributedString(string: run, attributes: attributes(font)))
+            storage.append(NSAttributedString(string: run, attributes: attributes(font, fonts: fonts)))
             run = ""
         }
 
@@ -106,8 +117,9 @@ struct ANSIInterpreter {
         flush()
     }
 
-    private func attributes(_ font: NSFont) -> [NSAttributedString.Key: Any] {
-        let face = isBold ? NSFontManager.shared.convert(font, toHaveTrait: .boldFontMask) : font
+    @MainActor
+    private func attributes(_ font: NSFont, fonts: AppFontSelection) -> [NSAttributedString.Key: Any] {
+        let face = isBold ? AppFontResolver.adding(.bold, to: font, selection: fonts) : font
         return [.font: face, .foregroundColor: isDim ? colour.withAlphaComponent(0.6) : colour]
     }
 

@@ -40,6 +40,9 @@ struct SettingsBackup: Codable {
         var language: String?
         var calcNumberStyle: String?
         var interfaceSize: String?
+        var primaryFont: String?
+        var chineseFont: String?
+        var monospaceFont: String?
         var compactMode: Bool?
         var showWidgetsInCompactMode: Bool?
         var widgetLayout: WidgetLayout?

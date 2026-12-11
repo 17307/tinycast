@@ -229,10 +229,10 @@ struct ChatMarkdownRenderer {
             var attributes: [NSAttributedString.Key: Any] = [.foregroundColor: color]
             if let intent = run.inlinePresentationIntent {
                 if intent.contains(.stronglyEmphasized) {
-                    runFont = NSFontManager.shared.convert(runFont, toHaveTrait: .boldFontMask)
+                    runFont = typography.adding(.bold, to: runFont)
                 }
                 if intent.contains(.emphasized) {
-                    runFont = NSFontManager.shared.convert(runFont, toHaveTrait: .italicFontMask)
+                    runFont = typography.adding(.italic, to: runFont)
                 }
                 if intent.contains(.code) {
                     runFont = typography.textNSFont(.body, monospaced: true)

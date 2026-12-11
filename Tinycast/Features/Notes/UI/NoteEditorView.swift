@@ -4,6 +4,7 @@ import SwiftUI
 struct NoteEditorView: NSViewRepresentable {
     let input: NoteEditorInput
     let rendersMarkdown: Bool
+    var fonts: AppFontSelection = .system
     let onSourceChange: (String) -> Void
     let onCharacterCountChange: (NoteEditorInput, Int) -> Void
     let onFormattingChange: (NoteEditorInput, NoteFormatting) -> Void
@@ -39,6 +40,7 @@ struct NoteEditorView: NSViewRepresentable {
         context.coordinator.parent = self
         context.coordinator.update(input)
         context.coordinator.setRendersMarkdown(rendersMarkdown)
+        context.coordinator.setFonts(fonts)
     }
 
     @MainActor
@@ -53,6 +55,7 @@ struct NoteEditorView: NSViewRepresentable {
         var openURL: (URL) -> Void = { NSWorkspace.shared.open($0) }
 
         private var input: NoteEditorInput
+        private var fonts: AppFontSelection
         private var isInstalling = false
         private var undoObservers: [NotificationCenter.ObservationToken] = []
         /// Held here because the layout manager keeps its delegate weakly.
@@ -61,6 +64,7 @@ struct NoteEditorView: NSViewRepresentable {
         init(parent: NoteEditorView) {
             self.parent = parent
             input = parent.input
+            fonts = parent.fonts
             renderer = NoteMarkdownRenderer(isEnabled: parent.rendersMarkdown)
             super.init()
             let center = NotificationCenter.default
@@ -117,6 +121,17 @@ struct NoteEditorView: NSViewRepresentable {
             renderer.isEnabled = rendersMarkdown
             renderer.reset()
             reportFormatting()
+        }
+
+        func setFonts(_ next: AppFontSelection) {
+            guard next != fonts else { return }
+            fonts = next
+            NoteMarkdownTypography.fonts = next
+            guard let textView else { return }
+            textView.font = NoteMarkdownTypography.body
+            textView.typingAttributes = NoteMarkdownStyler.literal
+            renderer.reset()
+            textView.needsDisplay = true
         }
 
         func textDidChange(_ notification: Notification) {

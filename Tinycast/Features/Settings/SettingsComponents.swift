@@ -67,6 +67,7 @@ struct SettingsInfoRow: View {
 }
 
 struct SettingsFeatureToggleLabel: View {
+    @Environment(\.metrics) private var metrics
     let anchor: SettingsAnchor
     let title: LocalizedStringResource
     let subtitle: LocalizedStringResource
@@ -78,7 +79,7 @@ struct SettingsFeatureToggleLabel: View {
                 SettingsRowTitle(anchor, title)
                     .fontWeight(.semibold)
                 Text(subtitle)
-                    .font(.subheadline)
+                    .font(metrics.typography.textStyle(.subheadline))
                     .foregroundStyle(.secondary)
             }
         }
@@ -87,6 +88,7 @@ struct SettingsFeatureToggleLabel: View {
 
 /// Not `LabeledContent`: its selectable text field eats the taps a `ShortcutRecorder` needs.
 struct SettingsRow<Icon: View, Trailing: View>: View {
+    @Environment(\.metrics) private var metrics
     let title: String
     var subtitle: String?
     var subtitleLineLimit = 1
@@ -110,7 +112,7 @@ struct SettingsRow<Icon: View, Trailing: View>: View {
                 .lineLimit(1)
                 if let subtitle {
                     Text(subtitle)
-                        .font(.caption)
+                        .font(metrics.typography.textStyle(.caption1))
                         .foregroundStyle(.secondary)
                         .lineLimit(subtitleLineLimit)
                         .fixedSize(horizontal: false, vertical: true)

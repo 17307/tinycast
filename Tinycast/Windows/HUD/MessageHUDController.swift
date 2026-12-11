@@ -13,14 +13,14 @@ final class MessageHUDController {
 
     func show(message: String, tone: DialogTone = .success) {
         presenter.show(
-            MessageHUDView(message: message, accessory: .tone(tone)).environment(\.metrics, metrics))
+            MessageHUDView(message: message, accessory: .tone(tone)).interfaceMetrics(metrics))
     }
 
     /// Stays up until the work it reports ends and something replaces it, or `dismiss()` runs.
     func showProgress(message: String, onCancel: (() -> Void)? = nil) {
         presenter.show(
             MessageHUDView(message: message, accessory: .progress, onCancel: onCancel)
-                .environment(\.metrics, metrics),
+                .interfaceMetrics(metrics),
             dwells: false,
             interactive: onCancel != nil)
     }
@@ -42,7 +42,7 @@ final class MessageHUDController {
         }
         presenter.show(
             MessageHUDView(message: toast.message, accessory: accessory, action: action)
-                .environment(\.metrics, metrics),
+                .interfaceMetrics(metrics),
             dwells: toast.style != .progress, interactive: action != nil,
             presentation: .init(
                 id: id, dwell: action == nil ? nil : Theme.Duration.messageHUDAction, onDismiss: onDismiss))
@@ -57,5 +57,5 @@ final class MessageHUDController {
         presenter.dismiss()
     }
 
-    private var metrics: InterfaceMetrics { settings.interfaceSize.metrics }
+    private var metrics: InterfaceMetrics { settings.interfaceMetrics }
 }

@@ -12,10 +12,14 @@ struct ChatComposerTextView: NSViewRepresentable {
     let onDropFiles: ([URL]) -> Void
     let onInvalidate: (ComposerTextView) -> Void
     let onSubmit: () -> Void
+    @Environment(\.metrics) private var metrics
 
-    private static var font: NSFont { .preferredFont(forTextStyle: .body) }
+    private static var defaultFont: NSFont { .preferredFont(forTextStyle: .body) }
+    private var font: NSFont { metrics.typography.textNSFont(.body) }
 
-    static var lineHeight: CGFloat {
+    static var lineHeight: CGFloat { lineHeight(for: defaultFont) }
+
+    static func lineHeight(for font: NSFont) -> CGFloat {
         (font.ascender - font.descender + font.leading).rounded(.up)
     }
 
@@ -24,13 +28,15 @@ struct ChatComposerTextView: NSViewRepresentable {
         return max(1, min(Theme.Size.aiChatComposerMaxLines, lines)) * lineHeight
     }
 
-    static func textHeight(_ text: String, width: CGFloat, maximumHeight: CGFloat) -> CGFloat {
+    static func textHeight(
+        _ text: String, width: CGFloat, maximumHeight: CGFloat, font: NSFont = defaultFont
+    ) -> CGFloat {
         let measured = (text.hasSuffix("\n") ? text + " " : text) as NSString
         let height = measured.boundingRect(
             with: CGSize(width: width, height: .greatestFiniteMagnitude),
             options: [.usesLineFragmentOrigin, .usesFontLeading], attributes: [.font: font]
         ).height.rounded(.up)
-        return min(max(lineHeight, height), maximumHeight)
+        return min(max(lineHeight(for: font), height), maximumHeight)
     }
 
     func makeCoordinator() -> Coordinator {
@@ -50,7 +56,7 @@ struct ChatComposerTextView: NSViewRepresentable {
         textView.isRichText = false
         textView.importsGraphics = false
         textView.allowsUndo = true
-        textView.font = Self.font
+        textView.font = font
         textView.textColor = .labelColor
         textView.textContainerInset = .zero
         textView.textContainer?.lineFragmentPadding = 0
@@ -69,6 +75,7 @@ struct ChatComposerTextView: NSViewRepresentable {
         context.coordinator.onSubmit = onSubmit
         textView.onDropFiles = onDropFiles
         textView.onFileDragTargeted = { [$isFileDragTargeted] in $isFileDragTargeted.wrappedValue = $0 }
+        if textView.font != font { textView.font = font }
         // Only an outside write lands here; echoing the view's own text back would reset the caret.
         if textView.string != text { textView.string = text }
         guard context.coordinator.focusedKey != focusKey else { return }
@@ -96,7 +103,7 @@ struct ChatComposerTextView: NSViewRepresentable {
         guard let width = proposal.width, width > 0 else { return nil }
         return CGSize(
             width: width,
-            height: Self.textHeight(text, width: width, maximumHeight: maximumTextHeight))
+            height: Self.textHeight(text, width: width, maximumHeight: maximumTextHeight, font: font))
     }
 
     @MainActor

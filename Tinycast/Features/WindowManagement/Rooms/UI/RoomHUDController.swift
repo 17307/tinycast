@@ -17,7 +17,7 @@ final class RoomHUDController {
     func show(_ room: Room) {
         presenter.show(
             RoomHUDView(name: room.name, appURLs: Self.appURLs(of: room))
-                .environment(\.metrics, settings.interfaceSize.metrics))
+                .interfaceMetrics(settings.interfaceMetrics))
     }
 
     private static func appURLs(of room: Room) -> [URL] {

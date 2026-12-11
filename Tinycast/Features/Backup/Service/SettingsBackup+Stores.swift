@@ -26,6 +26,9 @@ extension SettingsBackup {
             language: s.language.rawValue,
             calcNumberStyle: s.calcNumberStyle.rawValue,
             interfaceSize: s.interfaceSize.rawValue,
+            primaryFont: s.primaryFont,
+            chineseFont: s.chineseFont,
+            monospaceFont: s.monospaceFont,
             compactMode: s.compactMode,
             showWidgetsInCompactMode: s.showWidgetsInCompactMode,
             widgetLayout: s.widgetLayout,
@@ -260,6 +263,18 @@ extension SettingsBackup {
         }
         if let raw = s.interfaceSize, let size = InterfaceSize(rawValue: raw) {
             settings.interfaceSize = size
+            count += 1
+        }
+        if let font = AppFontSelection.normalized(s.primaryFont) {
+            settings.primaryFont = font
+            count += 1
+        }
+        if let font = AppFontSelection.normalized(s.chineseFont) {
+            settings.chineseFont = font
+            count += 1
+        }
+        if let font = AppFontSelection.normalized(s.monospaceFont) {
+            settings.monospaceFont = font
             count += 1
         }
         if let raw = s.appearance, let appearance = AppAppearance(rawValue: raw) {

@@ -83,6 +83,7 @@ private struct AliasTextField: NSViewRepresentable {
     @Binding var focused: Bool
     let onCancel: () -> Void
     @Environment(\.isEnabled) private var isEnabled
+    @Environment(\.metrics) private var metrics
 
     func makeCoordinator() -> Coordinator { Coordinator(self) }
 
@@ -94,7 +95,7 @@ private struct AliasTextField: NSViewRepresentable {
         editor.allowsUndo = true
         editor.drawsBackground = false
         editor.backgroundColor = .clear
-        editor.font = .systemFont(ofSize: NSFont.smallSystemFontSize)
+        editor.font = metrics.typography.customNSFont(size: NSFont.smallSystemFontSize)
         editor.textContainerInset = NSSize(width: 0, height: 5.5)
         editor.textContainer?.lineFragmentPadding = 0
         editor.textContainer?.maximumNumberOfLines = 1
@@ -106,6 +107,8 @@ private struct AliasTextField: NSViewRepresentable {
 
     func updateNSView(_ editor: NSTextView, context: Context) {
         context.coordinator.field = self
+        let font = metrics.typography.customNSFont(size: NSFont.smallSystemFontSize)
+        if editor.font != font { editor.font = font }
         if editor.string != text { editor.string = text }
         editor.isEditable = isEnabled
         editor.isSelectable = isEnabled

@@ -380,6 +380,7 @@ extension View {
         editorPresenter: SettingsEditorPresenter
     ) -> some View {
         environment(\.settingsEditorPresenter, editorPresenter)
+            .standardFontMetrics(core.settings)
             .environment(
                 \.shortcutDeepLink,
                 ShortcutDeepLink(
