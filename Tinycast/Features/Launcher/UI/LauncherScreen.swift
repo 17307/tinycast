@@ -215,7 +215,7 @@ struct LauncherScreen: PaletteScreen {
         if entry.kind == .quicklink {
             return QuicklinkArgumentsAccessory.make(
                 quicklink: quicklink(for: entry), vm: vm,
-                metrics: core.settings.interfaceSize.metrics, focus: focus,
+                metrics: core.settings.interfaceMetrics, focus: focus,
                 placement: .afterQuery, onOpenOptions: openArgumentOptions,
                 onSubmit: { activate(at: selection) })
         }
@@ -224,14 +224,14 @@ struct LauncherScreen: PaletteScreen {
         {
             return ExtensionArgumentsAccessory.make(
                 command: command, entryID: entry.id, vm: vm,
-                metrics: core.settings.interfaceSize.metrics, focus: focus,
+                metrics: core.settings.interfaceMetrics, focus: focus,
                 onOpenOptions: openArgumentOptions,
                 onSubmit: { activate(at: selection) })
         }
         guard entry.kind == .customCommand else { return nil }
         return CustomCommandArgumentsAccessory.make(
             command: core.customCommands.command(entryID: entry.id), vm: vm,
-            metrics: core.settings.interfaceSize.metrics, focus: focus,
+            metrics: core.settings.interfaceMetrics, focus: focus,
             onSubmit: { activate(at: selection) })
     }
 

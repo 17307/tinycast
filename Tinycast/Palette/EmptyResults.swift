@@ -11,6 +11,7 @@ struct LoadingResults: View {
 }
 
 struct EmptyResults<Icon: View>: View {
+    @Environment(\.metrics) private var metrics
     let text: String
     var detail: String?
     @ViewBuilder let icon: Icon
@@ -19,10 +20,10 @@ struct EmptyResults<Icon: View>: View {
         VStack(spacing: 8) {
             icon.font(.largeTitle)
                 .symbolRenderingMode(.hierarchical).foregroundStyle(.tertiary)
-            Text(text).foregroundStyle(.secondary)
+            Text(text).font(metrics.typography.rowTitle).foregroundStyle(.secondary)
             if let detail {
                 Text(detail)
-                    .font(.callout)
+                    .font(metrics.typography.rowTrailing)
                     .foregroundStyle(.tertiary)
                     .multilineTextAlignment(.center)
                     .frame(maxWidth: 360)

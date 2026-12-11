@@ -25,7 +25,8 @@ enum SyncSettingScope {
             .clipboardEnabled, .emojiEnabled, .widgetFlight:
             nil
         case .showInMenuBar: .showInMenuBar
-        case .appearance, .animationsEnabled, .iconStyle: .appearance
+        case .appearance, .animationsEnabled, .iconStyle, .primaryFont, .chineseFont, .monospaceFont:
+            .appearance
         case .interfaceSize: .interfaceSize
         case .compactMode, .showWidgetsInCompactMode, .compactBarCommands, .widgetLayout: .windowMode
         case .aiSystemPrompt, .aiSystemPromptEnabled: .aiCommands

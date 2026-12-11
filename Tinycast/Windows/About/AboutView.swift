@@ -3,6 +3,7 @@ import SwiftUI
 
 struct AboutView: View {
     @Environment(MainAppLink.self) private var mainApp
+    @Environment(\.metrics) private var metrics
 
     private static var version: String {
         let short = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "—"
@@ -45,9 +46,9 @@ struct AboutView: View {
 
             VStack(spacing: Theme.Spacing.sm) {
                 Text(Bundle.main.appDisplayName)
-                    .font(.title.weight(.bold))
+                    .font(metrics.typography.textStyle(.title1, weight: .bold))
                 Text(Self.version)
-                    .font(.callout.monospacedDigit())
+                    .font(metrics.typography.rowTrailing.monospacedDigit())
                     .foregroundStyle(.secondary)
                     .textSelection(.enabled)
                     .padding(.horizontal, Theme.Spacing.lg)
@@ -61,7 +62,7 @@ struct AboutView: View {
             }
 
             Text("A native macOS launcher built for productivity. Fast, lightweight, and open source.")
-                .font(.body)
+                .font(metrics.typography.rowTitle)
                 .foregroundStyle(.secondary)
                 .multilineTextAlignment(.center)
         }
@@ -74,9 +75,9 @@ struct AboutView: View {
                 tile("arrow.down.circle.fill", tint: Theme.Colors.progress)
                 VStack(alignment: .leading, spacing: Theme.Spacing.xxs) {
                     SettingsRowTitle(.aboutAbout, "Check for Updates")
-                        .font(.body.weight(.medium))
+                        .font(metrics.typography.textStyle(.body, weight: .medium))
                     updateStatus(updates)
-                        .font(.caption)
+                        .font(metrics.typography.textStyle(.caption1))
                         .foregroundStyle(.secondary)
                         .fixedSize(horizontal: false, vertical: true)
                 }

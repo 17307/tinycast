@@ -6,6 +6,7 @@ struct GeneralSettingsView: View {
     @Environment(AppSettings.self) private var settings
     @State private var confirmingRankingReset = false
     @State private var inputSources: [InputSourceSwitcher.Option] = []
+    @State private var installedFonts = InstalledFontCatalog.Snapshot.empty
 
     var body: some View {
         @Bindable var settings = settings
@@ -94,6 +95,31 @@ struct GeneralSettingsView: View {
                     SettingsRowTitle(.generalAppearance, "Show animations")
                 }
                 InterfaceSizeRow()
+                fontPicker(
+                    selection: $settings.primaryFont,
+                    options: InstalledFontCatalog.options(
+                        from: installedFonts.primary, selecting: settings.primaryFont)
+                ) {
+                    SettingsRowTitle(.generalAppearance, "Primary font")
+                    Text("Used for English, numbers, and interface text.")
+                }
+                fontPicker(
+                    selection: $settings.chineseFont,
+                    options: InstalledFontCatalog.options(
+                        from: installedFonts.chinese, selecting: settings.chineseFont)
+                ) {
+                    SettingsRowTitle(.generalAppearance, "Chinese font")
+                    Text("Used for Chinese text alongside the primary font.")
+                }
+                fontPicker(
+                    selection: $settings.monospaceFont,
+                    options: InstalledFontCatalog.options(
+                        from: installedFonts.monospace, selecting: settings.monospaceFont)
+                ) {
+                    SettingsRowTitle(.generalAppearance, "Monospace font")
+                    Text("Used for code blocks, scripts, and terminal output.")
+                }
+                FontPreviewRow()
                 WindowModeRow()
                     .background {
                         if !settings.compactMode {
@@ -172,6 +198,13 @@ struct GeneralSettingsView: View {
             Text("Tinycast will relearn your preferred results as you use the launcher.")
         }
         .onAppear(perform: refreshInputSources)
+        .task {
+            let snapshot = await Task.detached(priority: .userInitiated) {
+                InstalledFontCatalog.load()
+            }.value
+            guard !Task.isCancelled else { return }
+            installedFonts = snapshot
+        }
         .onReceive(
             DistributedNotificationCenter.default().publisher(
                 for: InputSourceSwitcher.sourcesDidChange)
@@ -183,10 +216,62 @@ struct GeneralSettingsView: View {
     private func refreshInputSources() {
         inputSources = core.inputSourceSwitcher.options(selecting: settings.autoSwitchInputSourceID)
     }
+
+    private func fontPicker<Label: View>(
+        selection: Binding<String?>,
+        options: [InstalledFontCatalog.Option],
+        @ViewBuilder label: () -> Label
+    ) -> some View {
+        Picker(selection: selection) {
+            Text("System Default").tag(nil as String?)
+            if !options.isEmpty {
+                Divider()
+                ForEach(options) { option in
+                    Text(verbatim: fontOptionLabel(option)).tag(Optional(option.family))
+                }
+            }
+        } label: {
+            label()
+        }
+    }
+
+    private func fontOptionLabel(_ option: InstalledFontCatalog.Option) -> String {
+        guard option.isMissing else { return option.title }
+        let suffix = String(localized: "Not Installed")
+        return "\(option.title) (\(suffix))"
+    }
+}
+
+private struct FontPreviewRow: View {
+    @Environment(AppSettings.self) private var settings
+    @Environment(\.metrics) private var metrics
+
+    var body: some View {
+        LabeledContent {
+            Button("Reset") {
+                settings.primaryFont = nil
+                settings.chineseFont = nil
+                settings.monospaceFont = nil
+            }
+            .disabled(settings.fontSelection.isSystem)
+        } label: {
+            VStack(alignment: .leading, spacing: Theme.Spacing.xs) {
+                Text(verbatim: "Tinycast 启动器 · Quick Search 12345")
+                    .font(metrics.typography.rowTitle)
+                    .lineLimit(1)
+                Text(verbatim: "let speed = \"快\" // 0123456789")
+                    .font(metrics.typography.code)
+                    .foregroundStyle(.secondary)
+                    .lineLimit(1)
+            }
+            .padding(.vertical, Theme.Spacing.xxs)
+        }
+    }
 }
 
 private struct WindowModeRow: View {
     @Environment(AppSettings.self) private var settings
+    @Environment(\.metrics) private var metrics
 
     private static let preview = CGSize(width: 135, height: 80)
 
@@ -218,8 +303,7 @@ private struct WindowModeRow: View {
                     )
                     .saturation(selected ? 1 : 0)
                 Text(title)
-                    .font(.caption)
-                    .fontWeight(selected ? .semibold : .regular)
+                    .font(metrics.typography.textStyle(.caption1, weight: selected ? .semibold : .regular))
                     .foregroundStyle(selected ? Color.primary : Color.secondary)
             }
             .contentShape(Rectangle())

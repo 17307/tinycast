@@ -88,6 +88,7 @@ final class OnboardingCoordinator {
             .environment(self.core.fileIndexer)
             .environment(self.core.hyperKey)
             .environment(self.core.hotKeys)
+            .standardFontMetrics(self.core.settings)
         }
         chrome.place(on: screen)
         return chrome

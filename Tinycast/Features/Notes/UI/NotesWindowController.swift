@@ -180,7 +180,10 @@ final class NotesWindowController: NSObject, NSWindowDelegate {
 
     private func ensurePanel() -> NotesPanel {
         if let panel { return panel }
-        let root = NotesView().environment(coordinator).motionScope()
+        let root = NotesView()
+            .environment(coordinator)
+            .standardFontMetrics(coordinator.fontSettings)
+            .motionScope()
         let hosting = NSHostingView(rootView: root)
         hosting.sizingOptions = []
         let panel = NotesPanel(

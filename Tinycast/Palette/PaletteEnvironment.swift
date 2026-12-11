@@ -5,11 +5,24 @@ private struct InterfaceMetricsScope: ViewModifier {
     let settings: AppSettings
 
     func body(content: Content) -> some View {
-        content.environment(\.metrics, settings.interfaceSize.metrics)
+        content.interfaceMetrics(settings.interfaceMetrics)
+    }
+}
+
+/// Unscaled windows (Settings, Notes, AI Chat, Support, About) still follow configured fonts.
+private struct StandardFontMetricsScope: ViewModifier {
+    let settings: AppSettings
+
+    func body(content: Content) -> some View {
+        content.interfaceMetrics(settings.standardFontMetrics)
     }
 }
 
 extension View {
+    func standardFontMetrics(_ settings: AppSettings) -> some View {
+        modifier(StandardFontMetricsScope(settings: settings))
+    }
+
     /// Shared, so the ⌘K menu's own hosted hierarchy cannot drift from the palette's.
     func paletteEnvironment(_ core: AppCore) -> some View {
         self

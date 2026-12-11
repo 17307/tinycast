@@ -3,12 +3,51 @@ import AppKit
 /// The editor's `NSFont`s: the system text styles one step up, since a note is for reading.
 @MainActor
 enum NoteMarkdownTypography {
-    static let body = NSFont.systemFont(ofSize: size(.title3))
-    static let heading1 = NSFont.systemFont(ofSize: size(.largeTitle), weight: .bold)
-    static let heading2 = NSFont.systemFont(ofSize: size(.title1), weight: .bold)
-    static let heading3 = NSFont.systemFont(ofSize: size(.title2), weight: .semibold)
-    static let inlineCode = NSFont.monospacedSystemFont(ofSize: body.pointSize, weight: .regular)
-    static let codeBlock = NSFont.monospacedSystemFont(ofSize: body.pointSize - 1, weight: .regular)
+    private struct Cache {
+        let fonts: AppFontSelection
+        let body: NSFont
+        let heading1: NSFont
+        let heading2: NSFont
+        let heading3: NSFont
+        let inlineCode: NSFont
+        let codeBlock: NSFont
+
+        init(fonts: AppFontSelection) {
+            self.fonts = fonts
+            let bodySize = NSFont.preferredFont(forTextStyle: .title3).pointSize
+            body = AppFontResolver.nsFont(size: bodySize, weight: .regular, selection: fonts)
+            heading1 = AppFontResolver.nsFont(
+                size: NSFont.preferredFont(forTextStyle: .largeTitle).pointSize, weight: .bold,
+                selection: fonts)
+            heading2 = AppFontResolver.nsFont(
+                size: NSFont.preferredFont(forTextStyle: .title1).pointSize, weight: .bold,
+                selection: fonts)
+            heading3 = AppFontResolver.nsFont(
+                size: NSFont.preferredFont(forTextStyle: .title2).pointSize, weight: .semibold,
+                selection: fonts)
+            inlineCode = AppFontResolver.nsFont(
+                size: bodySize, weight: .regular, monospaced: true, selection: fonts)
+            codeBlock = AppFontResolver.nsFont(
+                size: bodySize - 1, weight: .regular, monospaced: true, selection: fonts)
+        }
+    }
+
+    private static var cache = Cache(fonts: .system)
+
+    static var fonts: AppFontSelection {
+        get { cache.fonts }
+        set {
+            guard newValue != cache.fonts else { return }
+            cache = Cache(fonts: newValue)
+        }
+    }
+
+    static var body: NSFont { cache.body }
+    static var heading1: NSFont { cache.heading1 }
+    static var heading2: NSFont { cache.heading2 }
+    static var heading3: NSFont { cache.heading3 }
+    static var inlineCode: NSFont { cache.inlineCode }
+    static var codeBlock: NSFont { cache.codeBlock }
     /// Small enough that a hidden marker leaves no visible gap, while staying a real glyph run.
     static let hidden = NSFont.systemFont(ofSize: 0.01)
 
@@ -22,17 +61,13 @@ enum NoteMarkdownTypography {
     }
 
     static func adding(_ traits: NSFontDescriptor.SymbolicTraits, to font: NSFont) -> NSFont {
-        let current = font.fontDescriptor.symbolicTraits
-        let descriptor = font.fontDescriptor.withSymbolicTraits(current.union(traits))
-        return NSFont(descriptor: descriptor, size: font.pointSize) ?? font
-    }
-
-    private static func size(_ style: NSFont.TextStyle) -> CGFloat {
-        NSFont.preferredFont(forTextStyle: style).pointSize
+        AppFontResolver.adding(traits, to: font, selection: fonts)
     }
 
     static func inlineCode(matching font: NSFont) -> NSFont {
         font.pointSize == body.pointSize
-            ? inlineCode : NSFont.monospacedSystemFont(ofSize: font.pointSize, weight: .regular)
+            ? inlineCode
+            : AppFontResolver.nsFont(
+                size: font.pointSize, weight: .regular, monospaced: true, selection: fonts)
     }
 }

@@ -4,18 +4,15 @@ import SwiftUI
 /// Text QuickLook would show as an icon, set the way its own text preview sets a `.swift`.
 struct PlainTextSurface: NSViewRepresentable {
     let text: String
+    @Environment(\.metrics) private var metrics
 
-    /// QuickLook's text preview, measured: the fixed-pitch font at 11pt behind a 3pt inset.
-    private static let attributes: [NSAttributedString.Key: Any] = [
-        .font: NSFont.userFixedPitchFont(ofSize: 11)
-            ?? .monospacedSystemFont(ofSize: 11, weight: .regular),
-        .foregroundColor: NSColor.textColor
-    ]
+    private static let fontSize: CGFloat = 11
     private static let inset = NSSize(width: 3, height: 3)
 
     /// The text last set, so a re-render compares Swift strings rather than bridging the view's.
     final class Coordinator {
         var shown: String?
+        var fonts: AppFontSelection?
     }
 
     func makeCoordinator() -> Coordinator { Coordinator() }
@@ -31,12 +28,21 @@ struct PlainTextSurface: NSViewRepresentable {
     }
 
     func updateNSView(_ scrollView: NSScrollView, context: Context) {
-        guard context.coordinator.shown != text,
+        guard context.coordinator.shown != text || context.coordinator.fonts != metrics.fonts,
             let textView = scrollView.documentView as? NSTextView
         else { return }
         context.coordinator.shown = text
+        context.coordinator.fonts = metrics.fonts
+        let font =
+            metrics.fonts.monospace == nil && metrics.fonts.chinese == nil
+            ? (NSFont.userFixedPitchFont(ofSize: Self.fontSize)
+                ?? .monospacedSystemFont(ofSize: Self.fontSize, weight: .regular))
+            : AppFontResolver.nsFont(
+                size: Self.fontSize, weight: .regular, monospaced: true, selection: metrics.fonts)
         textView.textStorage?.setAttributedString(
-            NSAttributedString(string: text, attributes: Self.attributes))
+            NSAttributedString(
+                string: text,
+                attributes: [.font: font, .foregroundColor: NSColor.textColor]))
         textView.scroll(.zero)
     }
 }

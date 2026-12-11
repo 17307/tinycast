@@ -13,6 +13,7 @@ final class NotesCoordinator {
 
     private let store: NotesStore
     private let settings: AppSettings
+    var fontSettings: AppSettings { settings }
     private let appIndex: AppIndex
     private unowned let core: AppCore
     @ObservationIgnored private lazy var windowController = NotesWindowController(coordinator: self)
