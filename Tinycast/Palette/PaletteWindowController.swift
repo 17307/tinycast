@@ -79,6 +79,7 @@ final class PaletteWindowController: NSObject, NSWindowDelegate {
             anchor = nil
             // Size and place before ordering front, so a compact summon never flashes.
             positionPanel(panel)
+            core.clipboardStore.setTextSearchActive(true)
             // Flush first-mount layout off-screen, so the safe-area settle isn't visible.
             panel.contentView?.layoutSubtreeIfNeeded()
             core.inputSourceSwitcher.beginSession(
@@ -86,7 +87,6 @@ final class PaletteWindowController: NSObject, NSWindowDelegate {
             // Events go stale while the palette is closed, and the countdown only ticks while up.
             core.calendarCoordinator.paletteDidShow()
             core.palette.noteVisible(true)
-            core.clipboardStore.setTextSearchActive(true)
             // Non-activating, so summoning never raises our own aux windows behind it.
             panel.makeKeyAndOrderFront(nil)
             panel.orderFrontRegardless()

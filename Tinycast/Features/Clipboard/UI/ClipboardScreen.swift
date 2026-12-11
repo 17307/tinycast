@@ -271,16 +271,38 @@ enum ClipboardActionsMenu {
         }
     }
 
-    private static func headerText(_ item: ClipboardItem) -> String {
+    private static let headerLimit = 40
+
+    static func headerText(_ item: ClipboardItem) -> String {
         switch item.kind {
-        case .text:
-            // Collapse whitespace so a multi-line copy stays a clean one-line title.
-            let oneLine = (item.text ?? "").split(whereSeparator: \.isWhitespace).joined(
-                separator: " ")
-            return String(oneLine.prefix(40))
+        case .text: return collapsedHeaderText(item.text ?? "")
         case .image: return String(localized: "Image")
         case .file: return (item.filePath as NSString?)?.lastPathComponent ?? String(localized: "File")
         }
+    }
+
+    /// Collapses whitespace and stops at `headerLimit` without splitting the rest of the clip.
+    private static func collapsedHeaderText(_ text: String) -> String {
+        var result = ""
+        result.reserveCapacity(headerLimit)
+        var count = 0
+        var pendingSpace = false
+        for character in text {
+            if character.isWhitespace {
+                if count > 0 { pendingSpace = true }
+                continue
+            }
+            if pendingSpace {
+                result.append(" ")
+                count += 1
+                pendingSpace = false
+                if count == headerLimit { break }
+            }
+            result.append(character)
+            count += 1
+            if count == headerLimit { break }
+        }
+        return result
     }
 }
 
