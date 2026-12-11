@@ -308,7 +308,7 @@ struct MenuSearchTests {
     }
 
     private func ready(_ session: MenuSearchSession) async {
-        for await state in Observations({ @MainActor in session.state }) where state == .ready {
+        for await state in Observations({ session.state }) where state == .ready {
             break
         }
     }

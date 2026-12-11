@@ -7,7 +7,7 @@ NAME="$(basename "$APP")"
 WORK="$(mktemp -d)" DEVICE=""
 trap '[ -z "$DEVICE" ] || diskutil eject "$DEVICE" >/dev/null 2>&1; rm -rf "$WORK"' EXIT
 
-mkdir "$WORK/stage"
+mkdir "$WORK/stage" "$WORK/volume"
 ditto "$APP" "$WORK/stage/$NAME"
 ln -s /Applications "$WORK/stage/Applications"
 diskutil image create from "$WORK/stage" --format RAW --volumeName "${NAME%.app}" "$WORK/layout.dmg" >/dev/null

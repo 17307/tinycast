@@ -76,7 +76,7 @@ struct MCPStdioTests {
         let manager = MCPServerManager(secrets: MCPSecretStore(keychain: keychain))
         manager.reconcile([stub.server])
         let id = stub.server.id
-        for await status in Observations({ @MainActor in manager.status(of: id) }) where hasSettled(status) {
+        for await status in Observations({ manager.status(of: id) }) where hasSettled(status) {
             break
         }
         #expect(manager.status(of: id).isReady, "the manager starts what Settings holds")

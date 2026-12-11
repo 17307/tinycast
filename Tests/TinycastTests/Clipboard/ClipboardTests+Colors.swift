@@ -97,18 +97,22 @@ extension ClipboardTests {
         #expect(ColorFormat.primary(for: color) == .hexWithAlpha)
     }
 
-    nonisolated private static let sampledColors: [ColorValue] = stride(from: 0, through: 255, by: 17).flatMap
-    { red in
-        stride(from: 0, through: 255, by: 29).flatMap { green in
-            stride(from: 0, through: 255, by: 43).flatMap { blue in
-                [255, 128].map { alpha in
-                    ColorValue(
-                        red: Double(red) / 255, green: Double(green) / 255,
-                        blue: Double(blue) / 255, alpha: Double(alpha) / 255)
+    nonisolated private static let sampledColors: [ColorValue] = {
+        var colors: [ColorValue] = []
+        for red in stride(from: 0, through: 255, by: 17) {
+            for green in stride(from: 0, through: 255, by: 29) {
+                for blue in stride(from: 0, through: 255, by: 43) {
+                    for alpha in [255, 128] {
+                        colors.append(
+                            ColorValue(
+                                red: Double(red) / 255, green: Double(green) / 255,
+                                blue: Double(blue) / 255, alpha: Double(alpha) / 255))
+                    }
                 }
             }
         }
-    }
+        return colors
+    }()
 
     @Test(arguments: sampledColors)
     func offeredHighPrecisionFormatsRoundTripToWithinOneChannel(_ color: ColorValue) throws {

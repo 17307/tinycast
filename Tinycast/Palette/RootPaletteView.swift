@@ -414,9 +414,9 @@ struct RootPaletteView: View {
         refreshActionsMenu()
     }
 
-    /// Split from `body` for the same reason `keyHandlers` is: one chain cannot carry them all.
+    /// Split from `stateObservers` so each modifier chain stays within type-checker reach.
     @ViewBuilder
-    private func stateObservers(_ content: some View) -> some View {
+    private func queryObservers(_ content: some View) -> some View {
         emojiObservers(content)
             // Every show bumps focusToken so the search field refocuses.
             .onChange(of: vm.focusToken) {
@@ -432,20 +432,7 @@ struct RootPaletteView: View {
             }
             // A preserved screen re-summons as it was left, so a menu must end with the palette.
             .modifier(PaletteHideObserver { if menuOpen { closeMenus() } })
-            .onChange(of: vm.query) {
-                resetCompactSelection()
-                if vm.collapseQueryLineBreaks() { return }
-                land(restoringSelection: true)
-                if vm.mode == .fileSearch { fileSearch.search(vm.query, filter: vm.fileSearchFilter) }
-                if vm.mode == .launcher { core.fileSearchCoordinator.searchFromLauncher(vm.query) }
-                if vm.mode == .dictionary { dictionary.lookUp(vm.query) }
-                if vm.mode == .menuSearch { menuSearch.filter(vm.query) }
-                if vm.mode == .switchWindows { windowSwitch.filter(vm.query) }
-                // A command that took over the search text filters its own list.
-                if vm.mode == .extensionCommand, let handler = extensionScreen.searchTextHandler {
-                    extensions.dispatch(handler: handler, arguments: [vm.query])
-                }
-            }
+            .onChange(of: vm.query) { handleQueryChange() }
             // Anything typed while the command was still starting predates its handler.
             .onChange(of: extensionScreen.searchTextHandler) { previous, handler in
                 guard previous == nil, let handler, !vm.query.isEmpty else { return }
@@ -459,38 +446,68 @@ struct RootPaletteView: View {
                 land()
                 fileSearch.search(vm.query, filter: vm.fileSearchFilter)
             }
-            .onChange(of: vm.mode) {
-                vm.clipboardFilter = .all
-                vm.fileSearchFilter = .all
-                vm.emojiCategoryFilter = .all
-                vm.emojiGridColumnsOverride = nil
-                if menuOpen { closeMenus() }
-                land(restoringSelection: true)
-                searchFocused = !screen.hidesSearchField
-                if vm.mode != .uninstall { uninstall.cancel() }
-                // Entering with no query is the blank screen's own request for recents.
-                if vm.mode == .fileSearch {
-                    fileSearch.search(vm.query, filter: vm.fileSearchFilter)
-                } else if vm.mode == .launcher {
-                    core.fileSearchCoordinator.searchFromLauncher(vm.query)
-                } else {
-                    fileSearch.cancel()
-                }
-                if vm.mode == .dictionary {
-                    dictionary.refreshScopes()
-                    dictionary.lookUp(vm.query)
-                } else {
-                    dictionary.reset()
-                }
-                if vm.mode != .menuSearch { menuSearch.reset() }
-                if vm.mode != .switchWindows { windowSwitch.reset() }
-                if vm.mode != .meetingDetails { calendarStore.clearDetails() }
-                if vm.mode != .rooms, vm.mode != .roomWindows { core.roomCoordinator.screensDidClose() }
-                // Leaving the screen any other way than Escape still ends the command's session.
-                if vm.mode != .extensionCommand, extensions.running != nil {
-                    Task { await extensions.stop() }
-                }
-            }
+    }
+
+    private func handleQueryChange() {
+        resetCompactSelection()
+        if vm.collapseQueryLineBreaks() { return }
+        land(restoringSelection: true)
+        if vm.mode == .fileSearch { fileSearch.search(vm.query, filter: vm.fileSearchFilter) }
+        if vm.mode == .launcher { core.fileSearchCoordinator.searchFromLauncher(vm.query) }
+        if vm.mode == .dictionary { dictionary.lookUp(vm.query) }
+        if vm.mode == .menuSearch { menuSearch.filter(vm.query) }
+        if vm.mode == .switchWindows { windowSwitch.filter(vm.query) }
+        // A command that took over the search text filters its own list.
+        if vm.mode == .extensionCommand, let handler = extensionScreen.searchTextHandler {
+            extensions.dispatch(handler: handler, arguments: [vm.query])
+        }
+    }
+
+    private func handleModeChange() {
+        vm.clipboardFilter = .all
+        vm.fileSearchFilter = .all
+        vm.emojiCategoryFilter = .all
+        vm.emojiGridColumnsOverride = nil
+        if menuOpen { closeMenus() }
+        land(restoringSelection: true)
+        searchFocused = !screen.hidesSearchField
+        if vm.mode != .uninstall { uninstall.cancel() }
+        // Entering with no query is the blank screen's own request for recents.
+        if vm.mode == .fileSearch {
+            fileSearch.search(vm.query, filter: vm.fileSearchFilter)
+        } else if vm.mode == .launcher {
+            core.fileSearchCoordinator.searchFromLauncher(vm.query)
+        } else {
+            fileSearch.cancel()
+        }
+        if vm.mode == .dictionary {
+            dictionary.refreshScopes()
+            dictionary.lookUp(vm.query)
+        } else {
+            dictionary.reset()
+        }
+        if vm.mode != .menuSearch { menuSearch.reset() }
+        if vm.mode != .switchWindows { windowSwitch.reset() }
+        if vm.mode != .meetingDetails { calendarStore.clearDetails() }
+        if vm.mode != .rooms, vm.mode != .roomWindows { core.roomCoordinator.screensDidClose() }
+        // Leaving the screen any other way than Escape still ends the command's session.
+        if vm.mode != .extensionCommand, extensions.running != nil {
+            Task { await extensions.stop() }
+        }
+    }
+
+    private func handleQueryRewrite() {
+        if menuOpen { closeMenus() }
+        searchFocused = true
+        // Next turn, past the refocus that selects all, so typing extends the answer.
+        Task { @MainActor in (hostWindow as? PalettePanel)?.moveFieldEditorCaretToEnd() }
+    }
+
+    /// Split from `body` for the same reason `keyHandlers` is: one chain cannot carry them all.
+    @ViewBuilder
+    private func stateObservers(_ content: some View) -> some View {
+        queryObservers(content)
+            .onChange(of: vm.mode) { handleModeChange() }
             // `prepare` may change nothing else, so this still lands the list as freshly opened.
             .onChange(of: vm.resetToken) {
                 if menuOpen { closeMenus() }
@@ -498,12 +515,7 @@ struct RootPaletteView: View {
             }
             // ⌘. arrives as a token rather than a key press. See `PaletteState.pinChordToken`.
             .onChange(of: vm.pinChordToken) { performShortcut(.pin) }
-            .onChange(of: vm.queryRewriteToken) {
-                if menuOpen { closeMenus() }
-                searchFocused = true
-                // Next turn, past the refocus that selects all, so typing extends the answer.
-                Task { @MainActor in (hostWindow as? PalettePanel)?.moveFieldEditorCaretToEnd() }
-            }
+            .onChange(of: vm.queryRewriteToken) { handleQueryRewrite() }
             .onChange(of: vm.favoriteSlotToken) {
                 if let index = vm.favoriteSlotIndex { performShortcut(.favoriteSlot(index)) }
             }
