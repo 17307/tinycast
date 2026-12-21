@@ -29,9 +29,7 @@ enum SettingsWire {
     enum Call: Codable, Sendable {
         case mcp(MCPSettingsCall)
         case backup(BackupSettingsCall)
-        #if DEBUG
-            case extensionLog(String)
-        #endif
+        case extensionLog(String)
     }
 
     enum Reply: Codable, Sendable {
@@ -39,9 +37,7 @@ enum SettingsWire {
         case backupPreview(BackupPreview)
         case backupReport(BackupReport)
         case extensions(ExtensionCall.Outcome)
-        #if DEBUG
-            case extensionLog(ExtensionDeveloperLog?)
-        #endif
+        case extensionLog(ExtensionDeveloperLog?)
         case failure(String)
         case cancelled
     }

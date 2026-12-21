@@ -116,15 +116,13 @@ struct ExtensionPageView: View {
             Section {
                 LabeledContent("Author") { Text(verbatim: manifest.author.name) }
                 LabeledContent("Version") { Text(verbatim: manifest.version) }
-                #if DEBUG
-                    if item.bundle.origin == .developer {
-                        LabeledContent("Source") {
-                            Button("Show in Finder") {
-                                NSWorkspace.shared.activateFileViewerSelecting([item.bundle.location])
-                            }
+                if item.bundle.origin == .developer {
+                    LabeledContent("Source") {
+                        Button("Show in Finder") {
+                            NSWorkspace.shared.activateFileViewerSelecting([item.bundle.location])
                         }
                     }
-                #endif
+                }
             } header: {
                 Text("About").settingsSearchHighlight(.installed(ExtensionPage(id: item.id, section: .about)))
             }

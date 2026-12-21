@@ -713,12 +713,10 @@ final class AppSettings {
         didSet { defaults.set(appleShortcutsEnabled, forKey: Key.appleShortcutsEnabled.rawValue) }
     }
 
-    #if DEBUG
-        /// Runs the bundles in `ExtensionBundle.developerFolder` without the Store or a signature check.
-        var extensionDeveloperMode: Bool {
-            didSet { defaults.set(extensionDeveloperMode, forKey: Key.extensionDeveloperMode.rawValue) }
-        }
-    #endif
+    /// Runs the bundles in `ExtensionBundle.developerFolder` without the Store or a signature check.
+    var extensionDeveloperMode: Bool {
+        didSet { defaults.set(extensionDeveloperMode, forKey: Key.extensionDeveloperMode.rawValue) }
+    }
 
     /// Off means no extension process, schedule or index fetch.
     var extensionsEnabled: Bool {
@@ -872,9 +870,7 @@ final class AppSettings {
         case .quicklinkConfirmsBeforeDelete: adopt(\.quicklinkConfirmsBeforeDelete, from: stored)
         case .appleShortcutsEnabled: adopt(\.appleShortcutsEnabled, from: stored)
         case .extensionsEnabled: adopt(\.extensionsEnabled, from: stored)
-        #if DEBUG
-            case .extensionDeveloperMode: adopt(\.extensionDeveloperMode, from: stored)
-        #endif
+        case .extensionDeveloperMode: adopt(\.extensionDeveloperMode, from: stored)
         case .calendarEnabled: adopt(\.calendarEnabled, from: stored)
         case .calendarShowInLauncher: adopt(\.calendarShowInLauncher, from: stored)
         case .calendarLauncherLimit: adopt(\.calendarLauncherLimit, from: stored)
@@ -1179,9 +1175,7 @@ final class AppSettings {
             || defaults.bool(forKey: Key.quicklinksShowInLauncher.rawValue)
         appleShortcutsEnabled = defaults.bool(forKey: Key.appleShortcutsEnabled.rawValue)
         extensionsEnabled = defaults.bool(forKey: Key.extensionsEnabled.rawValue)
-        #if DEBUG
-            extensionDeveloperMode = defaults.bool(forKey: Key.extensionDeveloperMode.rawValue)
-        #endif
+        extensionDeveloperMode = defaults.bool(forKey: Key.extensionDeveloperMode.rawValue)
         quicklinkOpensNewWindow = defaults.bool(forKey: Key.quicklinkOpensNewWindow.rawValue)
         quicklinkPassesSelectedText = defaults.bool(
             forKey: Key.quicklinkPassesSelectedText.rawValue)

@@ -38,16 +38,14 @@ struct SettingsSidebarView: View {
         .searchable(text: $query, isPresented: $searching, placement: .sidebar, prompt: "Search")
         .onExitCommand { query = "" }
         .background(focusShortcut)
-        #if DEBUG
-            .task(id: coordinator.listingKey) {
-                if settings.extensionsEnabled { mainApp.send(.refreshExtensions) }
+        .task(id: coordinator.listingKey) {
+            if settings.extensionsEnabled { mainApp.send(.refreshExtensions) }
+        }
+        .onChange(of: navigation.tab) { _, tab in
+            if tab == .extensions || tab == .widgets || tab == .developerMode {
+                mainApp.send(.refreshExtensions)
             }
-            .onChange(of: navigation.tab) { _, tab in
-                if tab == .extensions || tab == .widgets || tab == .developerMode {
-                    mainApp.send(.refreshExtensions)
-                }
-            }
-        #endif
+        }
         .onChange(of: navigation.extensionPage?.id) { _, id in
             if id != nil { installedExpanded = true }
         }
@@ -73,11 +71,7 @@ struct SettingsSidebarView: View {
                 Section(section.title) {
                     ForEach(section.tabs) { tab in
                         Label {
-                            #if DEBUG
-                                if tab == .extensions { Text("Manage Extensions") } else { Text(tab.title) }
-                            #else
-                                Text(tab.title)
-                            #endif
+                            if tab == .extensions { Text("Manage Extensions") } else { Text(tab.title) }
                         } icon: {
                             SettingsTabIcon(tab: tab)
                         }

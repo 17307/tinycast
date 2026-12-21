@@ -88,12 +88,8 @@ enum SettingsBackupCoverage {
 
     /// Keys kept out of a backup on purpose, each with the reason it has to stay out.
     static var deliberatelyExcluded: [String: String] {
-        #if DEBUG
-            let reason = "Runs extensions without a signature check, so an import must not turn it on."
-            return shippedExclusions.merging([AppSettingsKey.extensionDeveloperMode.rawValue: reason]) { $1 }
-        #else
-            return shippedExclusions
-        #endif
+        let reason = "Runs extensions without a signature check, so an import must not turn it on."
+        return shippedExclusions.merging([AppSettingsKey.extensionDeveloperMode.rawValue: reason]) { $1 }
     }
 
     private static let shippedExclusions: [String: String] = [

@@ -3,10 +3,7 @@ enum SettingsTab: CaseIterable, Identifiable {
         appleShortcuts,
         fallbacks, widgets, clipboard, snippets, fileSearch, windowManagement, navigation, notes, calendar,
         emoji,
-        dictation, ai, quickActions, extensions, permissions, backup, about
-    #if DEBUG
-        case developerMode
-    #endif
+        dictation, ai, quickActions, extensions, developerMode, permissions, backup, about
     /// The case, never an index: a selectable `List` flattens section and row IDs together.
     var id: Self { self }
 
@@ -40,9 +37,7 @@ enum SettingsTab: CaseIterable, Identifiable {
         case .ai: "ai"
         case .quickActions: "quick-actions"
         case .extensions: "extensions"
-        #if DEBUG
-            case .developerMode: "developer-mode"
-        #endif
+        case .developerMode: "developer-mode"
         case .permissions: "permissions"
         case .backup: "backup"
         case .about: "about"
@@ -64,9 +59,7 @@ enum SettingsTab: CaseIterable, Identifiable {
         case .ai: return String(localized: "AI")
         case .quickActions: return String(localized: "Quick Actions")
         case .extensions: return String(localized: "Extensions")
-        #if DEBUG
-            case .developerMode: return String(localized: "Developer Mode")
-        #endif
+        case .developerMode: return String(localized: "Developer Mode")
         case .dictation: return String(localized: "Dictation")
         case .fileSearch: return String(localized: "File Search")
         case .notes: return String(localized: "Notes")
@@ -97,9 +90,7 @@ enum SettingsTab: CaseIterable, Identifiable {
         case .ai: return "sparkles"
         case .quickActions: return "wand.and.sparkles"
         case .extensions: return "puzzlepiece.extension.fill"
-        #if DEBUG
-            case .developerMode: return "chevron.left.forwardslash.chevron.right"
-        #endif
+        case .developerMode: return "chevron.left.forwardslash.chevron.right"
         case .dictation: return "waveform"
         case .fileSearch: return "doc.text.magnifyingglass"
         case .notes: return "text.page.fill"
@@ -123,9 +114,7 @@ enum SettingsTab: CaseIterable, Identifiable {
         case .applications, .iCloudSync, .backup: return .cyan
         case .windowManagement: return .mint
         case .extensions: return .green
-        #if DEBUG
-            case .developerMode: return .indigo
-        #endif
+        case .developerMode: return .indigo
         case .notes: return .yellow
         case .systemActions, .emoji: return .orange
         case .calendar: return .red
@@ -139,11 +128,7 @@ enum SettingsTab: CaseIterable, Identifiable {
 
 /// Declaration order is display order; not `.Section`, which would shadow SwiftUI's `Section`.
 enum SettingsSection: CaseIterable, Identifiable {
-    case general, launcher, features
-    #if DEBUG
-        case extensions
-    #endif
-    case advanced
+    case general, launcher, features, extensions, advanced
     /// See `SettingsTab.id`: distinct types keep the two namespaces from colliding.
     var id: Self { self }
 
@@ -152,9 +137,7 @@ enum SettingsSection: CaseIterable, Identifiable {
         case .general: return String(localized: "General")
         case .launcher: return String(localized: "Launcher")
         case .features: return String(localized: "Features")
-        #if DEBUG
-            case .extensions: return SettingsTab.extensions.title
-        #endif
+        case .extensions: return SettingsTab.extensions.title
         case .advanced: return String(localized: "Advanced")
         }
     }
@@ -169,18 +152,11 @@ enum SettingsSection: CaseIterable, Identifiable {
             ]
         case .features:
             // Everyday tools first; AI is an opt-in extra.
-            let tabs: [SettingsTab] = [
+            return [
                 .clipboard, .snippets, .fileSearch, .windowManagement, .navigation, .notes,
                 .calendar, .emoji, .dictation, .ai, .quickActions
             ]
-            #if DEBUG
-                return tabs
-            #else
-                return tabs + [.extensions]
-            #endif
-        #if DEBUG
-            case .extensions: return [.extensions, .developerMode]
-        #endif
+        case .extensions: return [.extensions, .developerMode]
         case .advanced: return [.backup, .about]
         }
     }

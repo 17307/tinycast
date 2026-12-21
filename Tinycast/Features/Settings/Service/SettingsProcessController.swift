@@ -252,10 +252,8 @@ final class SettingsProcessController {
                 switch call {
                 case .mcp(let call): reply = try await performMCP(call)
                 case .backup(let call): reply = try await performBackup(call, id: id)
-                #if DEBUG
-                    case .extensionLog(let extensionID):
-                        reply = .extensionLog(core.extensions.developerLog(for: extensionID))
-                #endif
+                case .extensionLog(let extensionID):
+                    reply = .extensionLog(core.extensions.developerLog(for: extensionID))
                 }
             } catch is CancellationError {
                 reply = .cancelled
@@ -267,10 +265,7 @@ final class SettingsProcessController {
             mirror?.flush()
             switch call {
             case .mcp: send(makeStatus())
-            case .backup: break
-            #if DEBUG
-                case .extensionLog: break
-            #endif
+            case .backup, .extensionLog: break
             }
             link.send(.reply(id, reply))
         }

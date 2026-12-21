@@ -20,9 +20,7 @@ struct SettingsDetailView: View {
             case .ai: AISettingsView()
             case .quickActions: QuickActionsSettingsView()
             case .extensions: ExtensionsSettingsView()
-            #if DEBUG
-                case .developerMode: ExtensionDeveloperModeView()
-            #endif
+            case .developerMode: ExtensionDeveloperModeView()
             case .dictation: DictationSettingsView()
             case .fileSearch: FileSearchSettingsView()
             case .notes: NotesSettingsView()
