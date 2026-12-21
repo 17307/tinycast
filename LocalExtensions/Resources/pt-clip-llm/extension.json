@@ -1,0 +1,45 @@
+{
+  "api": "1.0",
+  "id": "pt-clip-llm",
+  "name": "ClipLLM",
+  "version": "1.0.0",
+  "description": "Process clipboard content with LLM models (translate, summarize, custom prompts)",
+  "author": {
+    "name": "ymoon",
+    "github": "17307"
+  },
+  "categories": ["Productivity", "Developer Tools"],
+  "icon": "assets/icon.png",
+  "permissions": ["clipboard-read", "paste", "network"],
+  "preferences": [],
+  "commands": [
+    {
+      "name": "ai-clipboard",
+      "title": "AI Process Clipboard",
+      "subtitle": "ClipLLM",
+      "mode": "view",
+      "keywords": ["clip", "llm", "ai", "clipboard", "translate", "summarize"]
+    },
+    {
+      "name": "manage-actions",
+      "title": "Manage Actions",
+      "subtitle": "ClipLLM",
+      "mode": "view",
+      "keywords": ["clip", "llm", "actions", "prompt"]
+    },
+    {
+      "name": "manage-models",
+      "title": "Manage Models",
+      "subtitle": "ClipLLM",
+      "mode": "view",
+      "keywords": ["clip", "llm", "models", "provider", "openai", "anthropic"]
+    },
+    {
+      "name": "history",
+      "title": "History",
+      "subtitle": "ClipLLM",
+      "mode": "view",
+      "keywords": ["clip", "llm", "history"]
+    }
+  ]
+}
