@@ -1,0 +1,49 @@
+{
+  "api": "1.0",
+  "id": "my-tools",
+  "name": "MyTools",
+  "version": "1.0.0",
+  "description": "Personal utility commands (reverse shell generator and clipboard text cleaner)",
+  "author": {
+    "name": "ymoon",
+    "github": "17307"
+  },
+  "categories": ["Developer Tools"],
+  "icon": "assets/icon.png",
+  "permissions": ["clipboard-read", "paste"],
+  "preferences": [],
+  "commands": [
+    {
+      "name": "gen-shell",
+      "title": "genshell",
+      "subtitle": "MyTools",
+      "mode": "view",
+      "keywords": ["genshell", "reverse", "shell", "mytools"],
+      "arguments": [
+        {
+          "name": "address",
+          "title": "ip:port",
+          "type": "text",
+          "required": false,
+          "help": "Target address as ip:port (default 127.0.0.1:55554; ip=0 generates bind shells)"
+        }
+      ]
+    },
+    {
+      "name": "handle-text",
+      "title": "handleText",
+      "subtitle": "MyTools",
+      "mode": "view",
+      "keywords": ["handletext", "text", "clipboard", "go", "mytools"],
+      "arguments": [
+        {
+          "name": "mode",
+          "title": "mode",
+          "type": "text",
+          "required": false,
+          "default": "go"
+        }
+      ]
+    }
+  ]
+}
