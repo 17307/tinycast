@@ -5,10 +5,8 @@ import os
 struct ExtensionBundle: Sendable, Equatable {
     enum Origin: Sendable {
         case store
-        #if DEBUG
-            /// Packed on this Mac and run without the Store or the signature check.
-            case developer
-        #endif
+        /// Packed on this Mac and run without the Store or the signature check.
+        case developer
     }
 
     let url: URL
@@ -40,18 +38,14 @@ struct ExtensionBundle: Sendable, Equatable {
 
     /// Discovery reads manifests and icons without starting an extension process.
     static func available(developerMode: Bool) -> [ExtensionBundle] {
-        #if DEBUG
-            if developerMode { return scan(developerFolder, origin: .developer) }
-        #endif
+        if developerMode { return scan(developerFolder, origin: .developer) }
         return []
     }
 
-    #if DEBUG
-        /// A symlink to an extension's `.build/<id>.tcext` keeps it current as `tinycast pack` reruns.
-        static var developerFolder: URL {
-            AppPaths.applicationSupport().appending(path: "DeveloperExtensions", directoryHint: .isDirectory)
-        }
-    #endif
+    /// A symlink to an extension's `.build/<id>.tcext` keeps it current as `tinycast pack` reruns.
+    static var developerFolder: URL {
+        AppPaths.applicationSupport().appending(path: "DeveloperExtensions", directoryHint: .isDirectory)
+    }
 
     private static let logger = Logger(
         subsystem: Bundle.main.bundleIdentifier ?? "com.abueammar.tinycast", category: "Extensions")

@@ -125,9 +125,7 @@ final class ExtensionSession {
         state == .running || (state == .stopping && finishingMenuAction)
     }
 
-    #if DEBUG
-        var standardErrorOutput: String? { standardError?.withLock(\.self).text }
-    #endif
+    var standardErrorOutput: String? { standardError?.withLock(\.self).text }
 
     private nonisolated static let logger = Logger(
         subsystem: Bundle.main.bundleIdentifier ?? "com.abueammar.tinycast", category: "Extensions")

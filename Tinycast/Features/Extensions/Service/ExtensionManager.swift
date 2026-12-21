@@ -14,9 +14,7 @@ final class ExtensionManager {
     }
 
     private(set) var isEnabled = false
-    #if DEBUG
-        private(set) var isDeveloperModeOn = false
-    #endif
+    private(set) var isDeveloperModeOn = false
     /// Launched, by extension id, until its process is gone.
     private var running: [String: Run] = [:]
     /// The runs of an extension still to come, in order, while its current process runs or stops.
@@ -56,22 +54,20 @@ final class ExtensionManager {
         }
     }
 
-    #if DEBUG
-        func setDeveloperMode(_ on: Bool) {
-            guard on != isDeveloperModeOn else { return }
-            isDeveloperModeOn = on
-            if !on { stopRuns(where: { $0.bundle.origin == .developer }) { $0.invalidate(.closed) } }
-        }
+    func setDeveloperMode(_ on: Bool) {
+        guard on != isDeveloperModeOn else { return }
+        isDeveloperModeOn = on
+        if !on { stopRuns(where: { $0.bundle.origin == .developer }) { $0.invalidate(.closed) } }
+    }
 
-        func developerLog(for extensionID: String) -> ExtensionDeveloperLog? {
-            guard isEnabled, isDeveloperModeOn, let run = running[extensionID],
-                run.bundle.origin == .developer, let output = run.session.standardErrorOutput
-            else { return nil }
-            let command = run.session.start.command
-            let title = run.bundle.manifest.commands.first { $0.name == command }?.title ?? command
-            return ExtensionDeveloperLog(commandTitle: title, output: output)
-        }
-    #endif
+    func developerLog(for extensionID: String) -> ExtensionDeveloperLog? {
+        guard isEnabled, isDeveloperModeOn, let run = running[extensionID],
+            run.bundle.origin == .developer, let output = run.session.standardErrorOutput
+        else { return nil }
+        let command = run.session.start.command
+        let title = run.bundle.manifest.commands.first { $0.name == command }?.title ?? command
+        return ExtensionDeveloperLog(commandTitle: title, output: output)
+    }
 
     /// The user's run stops the extension's other runs; any other run queues, once per command.
     @discardableResult
@@ -84,9 +80,7 @@ final class ExtensionManager {
             declaration.missingArgument(in: arguments) == nil,
             reason != .widget || (declaration.widget != nil && declaration.mode == .view)
         else { return nil }
-        #if DEBUG
-            if bundle.origin == .developer, !isDeveloperModeOn { return nil }
-        #endif
+        if bundle.origin == .developer, !isDeveloperModeOn { return nil }
         guard reason == .user || !isPending(command, of: bundle.id),
             let preferences = preferences(for: bundle, command: declaration, isUserRun: reason == .user)
         else { return nil }
@@ -238,9 +232,7 @@ final class ExtensionManager {
         guard let api = bundle.manifest.api, ExtensionAPIVersion.current.canRun(api) else {
             throw .needsNewerTinycast
         }
-        #if DEBUG
-            if bundle.origin == .developer { return }
-        #endif
+        if bundle.origin == .developer { return }
         do {
             try signatures.verify(bundle.url, id: bundle.id)
         } catch {

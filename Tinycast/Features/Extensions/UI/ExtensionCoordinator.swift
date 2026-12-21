@@ -60,14 +60,12 @@ final class ExtensionCoordinator {
     func applySettings() {
         let enabled = settings.extensionsEnabled
         core.extensions.setEnabled(enabled)
-        #if DEBUG
-            core.extensions.setDeveloperMode(isDeveloperModeOn)
-            if enabled, !isDeveloperModeOn {
-                let storeBundles = bundles.filter { $0.value.origin != .developer }
-                core.extensionDeadlines.setExtensions(storeBundles.mapValues(\.manifest.name))
-                if storeBundles.count != bundles.count { applyPowerExtensions(storeBundles) }
-            }
-        #endif
+        core.extensions.setDeveloperMode(isDeveloperModeOn)
+        if enabled, !isDeveloperModeOn {
+            let storeBundles = bundles.filter { $0.value.origin != .developer }
+            core.extensionDeadlines.setExtensions(storeBundles.mapValues(\.manifest.name))
+            if storeBundles.count != bundles.count { applyPowerExtensions(storeBundles) }
+        }
         if enabled {
             refresh()
         } else {
@@ -106,11 +104,7 @@ final class ExtensionCoordinator {
     }
 
     private var isDeveloperModeOn: Bool {
-        #if DEBUG
-            settings.extensionDeveloperMode
-        #else
-            false
-        #endif
+        settings.extensionDeveloperMode
     }
 
     @concurrent
@@ -555,9 +549,7 @@ final class ExtensionCoordinator {
         guard let bundle = bundles[id.extensionID],
             let command = bundle.manifest.commands.first(where: { $0.name == id.command })
         else { return nil }
-        #if DEBUG
-            if bundle.origin == .developer, !isDeveloperModeOn { return nil }
-        #endif
+        if bundle.origin == .developer, !isDeveloperModeOn { return nil }
         return (bundle, command)
     }
 }

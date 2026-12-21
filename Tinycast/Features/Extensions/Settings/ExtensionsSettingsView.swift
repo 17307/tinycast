@@ -1,7 +1,6 @@
 import SwiftUI
 
-#if DEBUG
-    struct ExtensionsSettingsView: View {
+struct ExtensionsSettingsView: View {
         nonisolated static let searchRows = SettingsSearchCatalog.extensionRows
 
         @Environment(ExtensionCoordinator.self) private var coordinator
@@ -158,26 +157,3 @@ import SwiftUI
             }
         }
     }
-#else
-    struct ExtensionsSettingsView: View {
-        nonisolated static let searchRows: [SettingsSearchEntry] = []
-
-        var body: some View {
-            Form {
-                HStack(spacing: Theme.Spacing.xl) {
-                    IconTile(symbol: SettingsTab.extensions.systemImage, tint: SettingsTab.extensions.tint)
-                        .frame(width: 36, height: 36)
-                        .accessibilityHidden(true)
-                    VStack(alignment: .leading, spacing: Theme.Spacing.xs) {
-                        Text(verbatim: "Coming Soon").font(.headline)
-                        Text(verbatim: "You’ll be able to run native extensions from the launcher.")
-                            .foregroundStyle(.secondary)
-                    }
-                }
-                .padding(.vertical, Theme.Spacing.sm)
-                .accessibilityElement(children: .combine)
-            }
-            .formStyle(.grouped)
-        }
-    }
-#endif

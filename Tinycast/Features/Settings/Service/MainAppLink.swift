@@ -69,14 +69,12 @@ final class MainAppLink {
         }
     }
 
-    #if DEBUG
-        func extensionLog(for extensionID: String) async throws -> ExtensionDeveloperLog? {
-            guard case .extensionLog(let log) = try await request(.extensionLog(extensionID)) else {
-                throw CocoaError(.coderReadCorrupt)
-            }
-            return log
+    func extensionLog(for extensionID: String) async throws -> ExtensionDeveloperLog? {
+        guard case .extensionLog(let log) = try await request(.extensionLog(extensionID)) else {
+            throw CocoaError(.coderReadCorrupt)
         }
-    #endif
+        return log
+    }
 
     func prepareBackup(at url: URL) async throws -> BackupPreview {
         guard case .backupPreview(let preview) = try await request(.backup(.prepare(url))) else {
