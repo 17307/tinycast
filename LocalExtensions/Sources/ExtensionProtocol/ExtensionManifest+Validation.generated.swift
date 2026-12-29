@@ -20,6 +20,7 @@ nonisolated extension ExtensionManifest {
         case dropdownWithoutOptions(preference: String)
         case noCommands
         case intervalOnViewCommand(command: String)
+        case invalidWidgetCommand(command: String)
         case intervalTooShort(command: String)
         case tooManyArguments(command: String)
         case duplicateArgumentName(command: String, name: String)
@@ -66,7 +67,7 @@ nonisolated extension ExtensionManifest {
         {
             issues.append(.invalidCategories)
         }
-        if icon.wholeMatch(of: /assets\/[A-Za-z0-9._-]+\.png/) == nil { issues.append(.invalidIcon) }
+        if !icon.isValid { issues.append(.invalidIcon) }
         if Set(permissions).count != permissions.count { issues.append(.duplicatePermission) }
         if let automationTargets {
             for target in automationTargets
@@ -134,11 +135,23 @@ nonisolated extension ExtensionManifest {
             if let keywords = command.keywords, !Self.validOptions(keywords, allowsEmpty: true) {
                 issues.append(.invalidOptions(field: "\(path).keywords"))
             }
-            if let icon = command.icon, icon.wholeMatch(of: /assets\/[A-Za-z0-9._-]+\.png/) == nil {
+            if let icon = command.icon, !icon.isValid {
                 issues.append(.invalidCommandIcon(command: command.name))
             }
             issues += Self.preferenceIssues(command.preferences ?? [], path: "\(path).preferences")
             issues += Self.argumentIssues(for: command, path: "\(path).arguments")
+            if let widget = command.widget {
+                if command.mode != .view
+                    || command.arguments?.contains(where: {
+                        $0.isRequired && $0.defaultValue == nil
+                    }) == true
+                {
+                    issues.append(.invalidWidgetCommand(command: command.name))
+                }
+                if widget.interval.seconds < Interval.minimum.seconds {
+                    issues.append(.intervalTooShort(command: command.name))
+                }
+            }
             guard let interval = command.interval else { continue }
             if command.mode == .view {
                 issues.append(.intervalOnViewCommand(command: command.name))

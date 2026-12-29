@@ -9,7 +9,10 @@
     "github": "17307"
   },
   "categories": ["Productivity", "Developer Tools"],
-  "icon": "assets/icon.png",
+  "icon": {
+    "symbol": "sparkles",
+    "tint": "purple"
+  },
   "permissions": ["clipboard-read", "paste", "network"],
   "preferences": [],
   "commands": [
